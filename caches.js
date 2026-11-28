@@ -13,9 +13,9 @@ function defs() {
   return [
     { id: 'premiere', app: 'Premiere Pro', proc: ['adobe premiere pro.exe'], paths: [path.join(R, 'Adobe', 'Common', 'Media Cache Files'), path.join(R, 'Adobe', 'Common', 'Media Cache'), path.join(R, 'Adobe', 'Common', 'Peak Files')] },
     { id: 'aftereffects', app: 'After Effects', proc: ['afterfx.exe'], paths: aeDisk() },
-    { id: 'chrome', app: 'Google Chrome', proc: ['chrome.exe'], paths: browser(path.join(L, 'Google', 'Chrome', 'User Data')) },
-    { id: 'edge', app: 'Microsoft Edge', proc: ['msedge.exe'], paths: browser(path.join(L, 'Microsoft', 'Edge', 'User Data')) },
-    { id: 'discord', app: 'Discord', proc: ['discord.exe'], paths: ['Cache', 'Code Cache', 'GPUCache'].map(n => path.join(R, 'discord', n)) },
+    { id: 'chrome', app: 'Google Chrome', proc: ['chrome.exe'], closable: true, paths: browser(path.join(L, 'Google', 'Chrome', 'User Data')) },
+    { id: 'edge', app: 'Microsoft Edge', proc: ['msedge.exe'], closable: true, paths: browser(path.join(L, 'Microsoft', 'Edge', 'User Data')) },
+    { id: 'discord', app: 'Discord', proc: ['discord.exe'], closable: true, paths: ['Cache', 'Code Cache', 'GPUCache'].map(n => path.join(R, 'discord', n)) },
     { id: 'minecraft', app: 'Minecraft', proc: ['javaw.exe', 'minecraft.exe'], tier: 'warn', keep: ['latest.log'], paths: [path.join(R, '.minecraft', 'logs'), path.join(R, '.minecraft', 'crash-reports')] },
     { id: 'shaders', app: 'Graphics driver', proc: [], paths: [path.join(L, 'NVIDIA', 'DXCache'), path.join(L, 'NVIDIA', 'GLCache'), path.join(L, 'D3DSCache'), path.join(L, 'AMD', 'DxCache')] },
     { id: 'temp', app: 'Windows', proc: [], olderThan: 7 * DAY, paths: [path.join(L, 'Temp')], skip: ['adobe'] }
@@ -66,14 +66,25 @@ async function scanCaches() {
     if (total < 30e6) continue;
     const running = def.proc.find(n => procs.has(n));
     ALLOWED.set(def.id, def);
-    out.push({ k: 'cache', root: 'caches', area: 'caches', cacheId: def.id, app: def.app, tier: def.tier || 'ok', running: running ? def.app : null, items });
+    out.push({ k: 'cache', root: 'caches', area: 'caches', cacheId: def.id, app: def.app, tier: def.tier || 'ok', running: running ? def.app : null, closable: !!def.closable, items });
   }
   return out;
 }
 
-async function clearCache(id) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const taskkill = (name, force) => new Promise(r => execFile('taskkill', ['/IM', name, '/T', ...(force ? ['/F'] : [])], { windowsHide: true }, () => r()));
+// Only browsers and Discord can be closed for the user: they restore themselves and hold no unsaved work.
+async function closeApp(def) {
+  if (!def.closable || process.platform !== 'win32') return false;
+  for (const n of def.proc) await taskkill(n, false);
+  for (let i = 0; i < 10; i++) { await sleep(500); const p = await runningProcs(); if (!def.proc.some(n => p.has(n))) return true; }
+  for (const n of def.proc) await taskkill(n, true);
+  await sleep(800); const p = await runningProcs(); return !def.proc.some(n => p.has(n));
+}
+async function clearCache(id, closeFirst) {
   const def = ALLOWED.get(id); if (!def) return { freed: 0, skipped: 0, error: 'unknown' };
-  const procs = await runningProcs();
+  let procs = await runningProcs();
+  if (def.proc.some(n => procs.has(n)) && closeFirst) { await closeApp(def); procs = await runningProcs(); }
   if (def.proc.some(n => procs.has(n))) return { freed: 0, skipped: 0, running: def.app };
   let freed = 0, skipped = 0;
   for (const d of def.paths) {

@@ -210,7 +210,7 @@ ipcMain.handle('act:rename', async (_e, items) => {
   }
   return { done, skipped };
 });
-ipcMain.handle('cache:clear', async (_e, id) => clearCache(id));
+ipcMain.handle('cache:clear', async (_e, id, closeFirst) => clearCache(id, !!closeFirst));
 ipcMain.handle('act:undo', async (_e, done) => {
   let ok = 0; const manifest = readJSON(MANIFEST(), []);
   for (const d of [...(done || [])].reverse()) {

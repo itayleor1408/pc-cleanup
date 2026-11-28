@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld('api', {
   checkUpdate: () => ipcRenderer.invoke('upd:check'),
   installUpdate: () => ipcRenderer.invoke('upd:install'),
   rename: items => ipcRenderer.invoke('act:rename', items),
-  cacheClear: id => ipcRenderer.invoke('cache:clear', id),
+  cacheClear: (id, close) => ipcRenderer.invoke('cache:clear', id, close),
   setDropzone: on => ipcRenderer.invoke('dropzone:set', on),
   aiKeySet: k => ipcRenderer.invoke('ai:key:set', k),
   aiKeyHas: () => ipcRenderer.invoke('ai:key:has'),
