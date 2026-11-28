@@ -2,6 +2,7 @@ name: Build and release
 on:
   push:
     tags: ['v*']
+    branches: ['main']
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,8 +13,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm ci || npm install
+          node-version: 24
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm test
+      - name: Verify version matches release tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag and package version do not match' }
+      - name: Test Windows interface and recovery with isolated fixtures
+        shell: pwsh
+        run: |
+          $env:ELECTRON_RUN_AS_NODE = $null
+          $ui = Start-Process -FilePath node_modules/electron/dist/electron.exe -ArgumentList 'test/ui-smoke.cjs' -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput ui-out.txt -RedirectStandardError ui-err.txt
+          Get-Content ui-out.txt
+          Get-Content ui-err.txt
+          if ($ui.ExitCode -ne 0) { throw "UI checks failed: $($ui.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interface-checks
+          path: test/screenshots/*.png
       - run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

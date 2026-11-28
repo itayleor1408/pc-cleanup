@@ -1,2 +1,9 @@
 node_modules/
 dist/
+
+test/pcc-test-*/
+test/ui-data/
+test/screenshots/
+test/ui-fixtures/
+ui-out.txt
+ui-err.txt

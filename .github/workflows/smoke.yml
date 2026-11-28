@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24 }
       - run: npm ci || npm install
       - run: npx electron-builder --win --dir --publish never
       - name: Launch and inspect
@@ -14,7 +14,7 @@ jobs:
         env: { PCC_LOG_STDOUT: '1', ELECTRON_ENABLE_LOGGING: '1' }
         run: |
           $exe = Get-ChildItem -Recurse dist/win-unpacked -Filter "PC Cleanup.exe" | Select-Object -First 1
-          $p = Start-Process -FilePath $exe.FullName -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          $p = Start-Process -FilePath $exe.FullName -WindowStyle Hidden -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
           Start-Sleep -Seconds 25
           Get-Process | Where-Object { $_.ProcessName -like "PC Cleanup*" } | Select-Object Id, ProcessName, MainWindowTitle, MainWindowHandle | Format-Table -AutoSize | Out-String -Width 300
           "---- stdout"; Get-Content out.txt -ErrorAction SilentlyContinue | Select-Object -Last 60

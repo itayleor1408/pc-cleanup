@@ -1,6 +1,7 @@
 // Scan worker. Read-only: it never moves, renames or writes user files.
 'use strict';
 const { parentPort, workerData } = require('worker_threads');
+const { appMarker, within } = require('./safety');
 const fs = require('fs'), fsp = fs.promises, path = require('path'), crypto = require('crypto');
 
 let paused = false, cancelled = false, skipDups = false;
@@ -8,7 +9,7 @@ parentPort.on('message', m => { if (m === 'pause') paused = true; if (m === 'res
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function gate() { while (paused && !cancelled) await sleep(120); if (cancelled) throw new Error('cancelled'); }
 
-const SKIP_DIRS = new Set(['node_modules', '.git', '$recycle.bin', 'system volume information', 'appdata', 'windows', 'windows.old', 'program files', 'program files (x86)', 'programdata', '__pycache__', 'pc cleanup', 'pc cleanup holding', 'recovery', 'perflogs', 'config.msi', 'msocache', 'onedrivetemp', 'windowsapps', 'xboxgames', 'steamapps', 'epic games', 'riot games', 'default', 'default user', 'all users']);
+const SKIP_DIRS = new Set(['node_modules', '.git', '$recycle.bin', 'system volume information', 'appdata', 'windows', 'windows.old', 'programdata', '__pycache__', 'pc cleanup', 'pc cleanup holding', 'recovery', 'perflogs', 'config.msi', 'msocache', 'onedrivetemp', 'windowsapps', 'default', 'default user', 'all users']);
 const JUNK = new Set(['desktop.ini', 'thumbs.db', '.ds_store', 'pagefile.sys', 'hiberfil.sys', 'swapfile.sys', 'dumpstack.log', 'dumpstack.log.tmp', 'ntuser.dat', 'ntuser.ini', 'bootmgr', 'bootnxt']);
 const IMG_AUD = new Set(['jpg', 'jpeg', 'png', 'heic', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'raw', 'cr2', 'cr3', 'mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg']);
 const INSTALLERS = new Set(['exe', 'msi', 'msix', 'appx']);
@@ -16,6 +17,7 @@ const ARCHIVES = new Set(['zip', 'rar', '7z']);
 const PARTIAL = new Set(['crdownload', 'part', 'partial', 'download']);
 
 const files = [], dirs = [];
+const skipped = { unreadable: 0, excluded: 0, links: 0, depth: 0 };
 let found = 0, bytes = 0, lastPost = 0, stage = 0;
 function post(extra, force) {
   const n = Date.now(); if (!force && n - lastPost < 120) return; lastPost = n;
@@ -32,29 +34,24 @@ const ext = n => { const m = /\.([a-z0-9]+)$/i.exec(n); return m ? m[1].toLowerC
 
 const APPS = new Map();
 function isAppDir(d, ents) {
-  const base = path.basename(d).toLowerCase(); if (/^ue_\d|^unreal engine/.test(base)) return true;
-  const names = ents.map(e => e.name.toLowerCase()); const has = n => names.includes(n);
-  if (has('pyvenv.cfg')) return true;
-  if (names.some(n => /^unins\d+\.exe$/.test(n))) return true;
-  if (has('binaries') && has('content') && has('config')) return true;
-  const exe = names.filter(n => n.endsWith('.exe')).length, dll = names.filter(n => n.endsWith('.dll')).length;
-  return exe >= 1 && dll >= 5;
+  const container = d.toLowerCase() === HOMEL || d === path.parse(d).root || (path.dirname(d).toLowerCase() === HOMEL && /^(documents|downloads|desktop|pictures|videos|music)$/i.test(path.basename(d)));
+  return (!container && appMarker(d, ents)) || (workerData.apps || []).some(a => a.location && within(d, a.location));
 }
 async function walk(root) {
   const stack = [[root, 0, null]];
   while (stack.length) {
     await gate();
     let [d, depth, app] = stack.pop();
-    let ents; try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch { continue; }
-    if (!app && depth > 0 && isAppDir(d, ents)) { app = d; APPS.set(d, { p: d, root, count: 0, size: 0, mtime: 0 }); }
+    let ents; try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch { skipped.unreadable++; continue; }
+    if (!app && isAppDir(d, ents)) { app = d; APPS.set(d, { p: d, root, count: 0, size: 0, mtime: 0 }); }
     const rec = { p: d, root, depth, children: 0, app }; dirs.push(rec);
     const toStat = [];
     for (const e of ents) {
       const p = path.join(d, e.name), low = e.name.toLowerCase();
-      if (e.isSymbolicLink()) continue; // never follow links or junctions
+      if (e.isSymbolicLink()) { skipped.links++; continue; } // never follow links or junctions
       if (e.isDirectory()) {
-        if (SKIP_DIRS.has(low) || e.name.startsWith('.') || e.name.startsWith('$')) continue;
-        rec.children++; if (depth < 14) stack.push([p, depth + 1, app]); continue;
+        if (SKIP_DIRS.has(low) || e.name.startsWith('.') || e.name.startsWith('$')) { skipped.excluded++; continue; }
+        rec.children++; if (depth < 64) stack.push([p, depth + 1, app]); else skipped.depth++; continue;
       }
       if (!e.isFile()) continue;
       rec.children++;
@@ -63,7 +60,7 @@ async function walk(root) {
     }
     for (let i = 0; i < toStat.length; i += 48) {
       const sts = await Promise.all(toStat.slice(i, i + 48).map(([p]) => fsp.stat(p).catch(() => null)));
-      sts.forEach((st, j) => { if (!st) return; const [p, name] = toStat[i + j]; files.push({ p, name, size: st.size, mtime: st.mtimeMs, dir: d, root, depth: depth + 1, app }); found++; bytes += st.size; if (app) { const A = APPS.get(app); A.count++; A.size += st.size; if (st.mtimeMs > A.mtime) A.mtime = st.mtimeMs; } });
+      sts.forEach((st, j) => { if (!st) { skipped.unreadable++; return; } const [p, name] = toStat[i + j]; files.push({ p, name, size: st.size, mtime: st.mtimeMs, dir: d, root, depth: depth + 1, app }); found++; bytes += st.size; if (app) { const A = APPS.get(app); A.count++; A.size += st.size; if (st.mtimeMs > A.mtime) A.mtime = st.mtimeMs; } });
       post({ cur: d });
     }
   }
@@ -310,9 +307,9 @@ function buildCards(dupSets) {
     const e = ext(f.name);
     if (ARCHIVES.has(e)) {
       const k = normName(f.name, false); const s = dirNames.get(f.dir);
-      if (k && s && s.has(k.split('|')[0])) { singles.push({ k: 'file', reason: 'extracted', sug: 'bin', root: f.root, items: [item(f)] }); used.add(f.p); continue; }
+      if (k && s && s.has(k.split('|')[0])) { singles.push({ k: 'file', reason: 'extracted', root: f.root, items: [item(f)] }); used.add(f.p); continue; }
     }
-    if (INSTALLERS.has(e) && now - f.mtime > 3 * DAY) { singles.push({ k: 'file', reason: 'installer', sug: 'bin', root: f.root, items: [item(f)] }); used.add(f.p); continue; }
+    if (INSTALLERS.has(e)) { singles.push({ k: 'file', reason: 'executable', root: f.root, items: [item(f)] }); used.add(f.p); continue; }
     if (/^(screenshot|screen shot|צילום מסך|snip|capture)/i.test(f.name) && /^(png|jpg|jpeg)$/.test(e) && !/screenshots/i.test(f.dir)) { singles.push({ k: 'file', reason: 'screenshot', sug: 'move', dest: 'screenshots', root: f.root, items: [item(f)] }); used.add(f.p); continue; }
     if (f.size >= 300e6 && now - f.mtime > 180 * DAY) { singles.push({ k: 'file', reason: 'bigold', root: f.root, items: [item(f)] }); used.add(f.p); continue; }
   }
@@ -351,9 +348,12 @@ function buildCards(dupSets) {
     const sets = await findDuplicates();
     const cards = buildCards(sets);
     stage = 4;
-    const index = files.map(f => ({ p: f.p, name: f.name, size: f.size, mtime: f.mtime, root: f.root, s: f.sens ? 1 : 0 }));
-    const dirIndex = dirs.map(d => ({ p: d.p, root: d.root, depth: d.depth }));
-    parentPort.postMessage({ type: 'done', cards, found, bytes, index, dirIndex });
+    const index = files.map(f => ({ p: f.p, name: f.name, size: f.size, mtime: f.mtime, root: f.root, app: f.app || null, s: isSensitive(f) ? 1 : 0 }));
+    const aggregates = new Map(dirs.map(d => [d.p, { size: 0, count: 0, mtime: 0 }]));
+    for (const f of files) { const a = aggregates.get(f.dir); if (a) { a.size += f.size; a.count++; a.mtime = Math.max(a.mtime, f.mtime); } }
+    for (const d of [...dirs].sort((a, b) => b.depth - a.depth)) { const a = aggregates.get(d.p), parent = aggregates.get(path.dirname(d.p)); if (parent && parent !== a) { parent.size += a.size; parent.count += a.count; parent.mtime = Math.max(parent.mtime, a.mtime); } }
+    const dirIndex = dirs.map(d => ({ p: d.p, name: path.basename(d.p), root: d.root, depth: d.depth, isDir: true, app: d.app || null, ...aggregates.get(d.p) }));
+    parentPort.postMessage({ type: 'done', cards, found, bytes, index, dirIndex, skipped });
   } catch (e) {
     parentPort.postMessage({ type: e.message === 'cancelled' ? 'cancelled' : 'error', message: String(e && e.message || e) });
   }

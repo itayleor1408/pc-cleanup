@@ -2,6 +2,18 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const on = (ch, fn) => ipcRenderer.on(ch, (_e, d) => fn(d));
 contextBridge.exposeInMainWorld('api', {
+  library: () => ipcRenderer.invoke('library:state'),
+  query: o => ipcRenderer.invoke('library:query', o),
+  protect: (p, on) => ipcRenderer.invoke('protection:set', p, on),
+  stage: steps => ipcRenderer.invoke('review:add', steps),
+  unstage: ids => ipcRenderer.invoke('review:remove', ids),
+  execute: ids => ipcRenderer.invoke('review:execute', ids),
+  recover: ids => ipcRenderer.invoke('recovery:restore', ids),
+  erase: ids => ipcRenderer.invoke('recovery:purge', ids),
+  cacheRescan: () => ipcRenderer.invoke('cache:rescan'),
+  cachePreview: (id, offset) => ipcRenderer.invoke('cache:preview', id, offset),
+  explain: (p, o) => ipcRenderer.invoke('file:explain', p, o),
+  aiTest: () => ipcRenderer.invoke('ai:test'),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   setSettings: p => ipcRenderer.invoke('settings:set', p),
   setTheme: dark => ipcRenderer.invoke('theme:set', dark),

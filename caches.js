@@ -11,7 +11,7 @@ function defs() {
   const browser = base => profiles(base).flatMap(p => [path.join(p, 'Cache'), path.join(p, 'Code Cache'), path.join(p, 'GPUCache')]);
   const aeDisk = () => { const b = path.join(L, 'Temp', 'Adobe'); const out = []; try { for (const n of fs.readdirSync(b)) { const p = path.join(b, n); if (/after effects/i.test(n)) { if (/disk cache/i.test(n)) out.push(p); else try { for (const m of fs.readdirSync(p)) if (/disk cache/i.test(m)) out.push(path.join(p, m)); } catch { } } } } catch { } return out; };
   return [
-    { id: 'premiere', app: 'Premiere Pro', proc: ['adobe premiere pro.exe'], paths: [path.join(R, 'Adobe', 'Common', 'Media Cache Files'), path.join(R, 'Adobe', 'Common', 'Media Cache'), path.join(R, 'Adobe', 'Common', 'Peak Files')] },
+    { id: 'premiere', app: 'Premiere Pro', proc: ['adobe premiere pro.exe', 'adobe media encoder.exe', 'afterfx.exe'], paths: [path.join(R, 'Adobe', 'Common', 'Media Cache Files'), path.join(R, 'Adobe', 'Common', 'Media Cache'), path.join(R, 'Adobe', 'Common', 'Peak Files')] },
     { id: 'aftereffects', app: 'After Effects', proc: ['afterfx.exe'], paths: aeDisk() },
     { id: 'chrome', app: 'Google Chrome', proc: ['chrome.exe'], closable: true, paths: browser(path.join(L, 'Google', 'Chrome', 'User Data')) },
     { id: 'edge', app: 'Microsoft Edge', proc: ['msedge.exe'], closable: true, paths: browser(path.join(L, 'Microsoft', 'Edge', 'User Data')) },
@@ -22,108 +22,80 @@ function defs() {
   ];
 }
 
-async function dirSize(d, def, budget) {
-  let size = 0, count = 0; const stack = [d];
-  while (stack.length && budget.n > 0) {
-    const cur = stack.pop(); let ents; try { ents = await fsp.readdir(cur, { withFileTypes: true }); } catch { continue; }
-    for (const e of ents) {
-      if (budget.n-- <= 0) break;
-      const p = path.join(cur, e.name);
-      if (cur === d && def.keep && def.keep.includes(e.name.toLowerCase())) continue;
-      if (cur === d && def.skip && def.skip.includes(e.name.toLowerCase())) continue;
-      if (e.isSymbolicLink()) continue;
-      try {
-        const st = await fsp.stat(p);
-        if (cur === d && def.olderThan && Date.now() - st.mtimeMs < def.olderThan) continue;
-        if (e.isDirectory()) stack.push(p); else { size += st.size; count++; }
-      } catch { }
-    }
-  }
-  return { size, count };
-}
 
+const crypto = require('crypto');
+let plans = new Map(), cancelFlag = false, clearing = false, policy = { reason: () => null };
+function setPolicy(p) { policy = p; }
 function runningProcs() {
-  return new Promise(res => {
-    if (process.platform !== 'win32') return res(new Set());
-    execFile('tasklist', ['/fo', 'csv', '/nh'], { windowsHide: true, maxBuffer: 8e6 }, (err, out) => {
-      if (err) return res(new Set());
-      res(new Set(out.split(/\r?\n/).map(l => (l.split('","')[0] || '').replace(/^"/, '').toLowerCase()).filter(Boolean)));
+  return new Promise(resolve => {
+    if (process.platform !== 'win32') return resolve(new Set());
+    execFile('tasklist', ['/fo', 'csv', '/nh'], { windowsHide: true, timeout: 10000, maxBuffer: 8e6 }, (err, out) => {
+      if (err) return resolve(null);
+      resolve(new Set(out.split(/\r?\n/).map(l => (l.split('\",\"')[0] || '').replace(/^\"/, '').toLowerCase()).filter(Boolean)));
     });
   });
 }
-
-let ALLOWED = new Map();
+async function noLinks(p) {
+  let cur = p;
+  while (true) { try { if ((await fsp.lstat(cur)).isSymbolicLink()) return false; } catch { return false; }
+    const parent = path.dirname(cur); if (parent === cur) return true; cur = parent;
+  }
+}
 async function scanCaches() {
-  const out = [], procs = await runningProcs(); ALLOWED = new Map();
+  if (clearing) throw new Error('Cache cleanup is running');
+  const next = new Map(), out = [], procs = await runningProcs();
   for (const def of defs()) {
-    const items = [];
-    for (const p of def.paths) {
-      if (!fs.existsSync(p)) continue;
-      const s = await dirSize(p, def, { n: 150000 });
-      if (s.size > 0) items.push({ p, name: path.basename(p), size: s.size, count: s.count, isDir: true, mtime: 0 });
-    }
-    const total = items.reduce((a, x) => a + x.size, 0);
-    if (total < 30e6) continue;
-    const running = def.proc.find(n => procs.has(n));
-    ALLOWED.set(def.id, def);
-    out.push({ k: 'cache', root: 'caches', area: 'caches', cacheId: def.id, app: def.app, tier: def.tier || 'ok', running: running ? def.app : null, closable: !!def.closable, items });
-  }
-  return out;
-}
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const taskkill = (name, force) => new Promise(r => execFile('taskkill', ['/IM', name, '/T', ...(force ? ['/F'] : [])], { windowsHide: true }, () => r()));
-// Only browsers and Discord can be closed for the user: they restore themselves and hold no unsaved work.
-async function closeApp(def) {
-  if (!def.closable || process.platform !== 'win32') return false;
-  for (const n of def.proc) await taskkill(n, false);
-  for (let i = 0; i < 10; i++) { await sleep(500); const p = await runningProcs(); if (!def.proc.some(n => p.has(n))) return true; }
-  for (const n of def.proc) await taskkill(n, true);
-  await sleep(800); const p = await runningProcs(); return !def.proc.some(n => p.has(n));
-}
-let cancelFlag = false;
-function cancelClear() { cancelFlag = true; }
-// Deletes the cache contents file by file, reporting progress, so the app never looks stuck.
-async function clearCache(id, closeFirst, onProgress = () => {}) {
-  const def = ALLOWED.get(id); if (!def) return { freed: 0, skipped: 0, error: 'unknown' };
-  cancelFlag = false;
-  let procs = await runningProcs();
-  if (def.proc.some(n => procs.has(n))) {
-    if (!closeFirst || !def.closable) return { freed: 0, skipped: 0, running: def.app };
-    onProgress({ phase: 'closing', app: def.app });
-    await closeApp(def); procs = await runningProcs();
-    if (def.proc.some(n => procs.has(n))) return { freed: 0, skipped: 0, running: def.app };
-  }
-  // 1. list what will be removed
-  onProgress({ phase: 'listing', app: def.app });
-  const filesToDel = [], dirsToDel = []; let total = 0;
-  for (const d of def.paths) {
-    let ents; try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch { continue; }
-    for (const e of ents) {
-      const low = e.name.toLowerCase(), p = path.join(d, e.name);
-      if ((def.keep && def.keep.includes(low)) || (def.skip && def.skip.includes(low)) || e.isSymbolicLink()) continue;
-      let st; try { st = await fsp.stat(p); } catch { continue; }
-      if (def.olderThan && Date.now() - st.mtimeMs < def.olderThan) continue;
-      if (!e.isDirectory()) { filesToDel.push([p, st.size]); total += st.size; continue; }
-      dirsToDel.push(p); const stack = [p];
+    const files = [], dirs = [], items = []; let total = 0, inspected = 0, incomplete = false;
+    for (const root of def.paths) {
+      if (!await noLinks(root) || policy.reason(root, { cache: true })) continue;
+      const stack = [root]; let rootSize = 0, count = 0;
       while (stack.length) {
-        const c = stack.pop(); let en; try { en = await fsp.readdir(c, { withFileTypes: true }); } catch { continue; }
-        const stats = await Promise.all(en.map(x => x.isSymbolicLink() ? null : x.isDirectory() ? (stack.push(path.join(c, x.name)), null) : fsp.stat(path.join(c, x.name)).then(s2 => [path.join(c, x.name), s2.size]).catch(() => null)));
-        for (const r of stats) if (r) { filesToDel.push(r); total += r[1]; }
+        const d = stack.pop(); if (inspected >= 150000) { incomplete = true; break; }
+        let ents; try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch { incomplete = true; continue; }
+        for (const e of ents) {
+          if (inspected >= 150000) { incomplete = true; break; }
+          inspected++; const p = path.join(d, e.name), low = e.name.toLowerCase();
+          if (e.isSymbolicLink() || policy.reason(p, { cache: true }) || (def.keep || []).includes(low) || (def.skip || []).includes(low)) continue;
+          let st; try { st = await fsp.lstat(p); } catch { incomplete = true; continue; }
+          if (st.isSymbolicLink()) continue;
+          if (st.isDirectory()) { dirs.push(p); stack.push(p); }
+          else if (st.isFile() && (!def.olderThan || Date.now() - st.mtimeMs >= def.olderThan)) { files.push({ p, size: st.size, mtime: st.mtimeMs, ino: String(st.ino) }); rootSize += st.size; count++; }
+        }
       }
+      if (count) items.push({ p: root, name: path.basename(root), isDir: true, size: rootSize, count }); total += rootSize;
     }
+    if (!files.length) continue;
+    const signature = crypto.createHash('sha256').update(JSON.stringify(files)).digest('hex');
+    next.set(def.id, { def, files, dirs, total, count: files.length, signature, app: def.app });
+    out.push({ k: 'cache', root: 'caches', area: 'caches', cacheId: def.id, app: def.app, tier: 'warn', running: !procs ? 'Process check unavailable' : def.proc.some(n => procs.has(n)) ? def.app : null, items, incomplete, signature });
   }
-  // 2. delete in small parallel batches
-  let freed = 0, skipped = 0, done = 0, last = 0;
-  for (let i = 0; i < filesToDel.length && !cancelFlag; i += 24) {
-    const batch = filesToDel.slice(i, i + 24);
-    const res = await Promise.all(batch.map(([p, sz]) => fsp.unlink(p).then(() => sz).catch(() => -1)));
-    for (const r of res) { if (r >= 0) freed += r; else skipped++; done++; }
-    const now = Date.now(); if (now - last > 120) { last = now; onProgress({ phase: 'clearing', app: def.app, done, count: filesToDel.length, freed, total }); }
-  }
-  // 3. remove the now-empty folders (only ones inside the cache)
-  for (const d of dirsToDel.reverse()) { try { await fsp.rm(d, { recursive: true, force: true, maxRetries: 0 }); } catch { } }
-  onProgress({ phase: 'done', app: def.app, done, count: filesToDel.length, freed, total });
-  return { freed, skipped, cancelled: cancelFlag };
+  plans = next; return out;
 }
-module.exports = { scanCaches, clearCache, cancelClear };
+function cancelClear() { cancelFlag = true; }
+async function clear(id, onProgress = () => {}) {
+  if (clearing) throw new Error('Another cache cleanup is running');
+  const plan = plans.get(id); if (!plan) throw new Error('Rescan caches first');
+  clearing = true; cancelFlag = false; let freed = 0, skipped = 0, done = 0, lastProgress = 0;
+  try {
+    let procs = await runningProcs(); if (!procs || plan.def.proc.some(n => procs.has(n))) throw new Error('Close the owning application first. Process checks must succeed.');
+    for (const item of plan.files) {
+      if (cancelFlag) break;
+      if (done % 24 === 0) { procs = await runningProcs(); if (!procs || plan.def.proc.some(n => procs.has(n))) { skipped += plan.files.length - done; break; } }
+      try {
+        const st = await fsp.lstat(item.p);
+        if (st.isSymbolicLink() || !st.isFile() || !await noLinks(path.dirname(item.p)) || policy.reason(item.p, { cache: true }) || st.size !== item.size || st.mtimeMs !== item.mtime || String(st.ino) !== item.ino) { skipped++; }
+        else { await fsp.unlink(item.p); freed += item.size; }
+      } catch { skipped++; }
+      done++; if (Date.now() - lastProgress > 100 || done === plan.files.length) { lastProgress = Date.now(); onProgress({ phase: 'clearing', app: plan.app, done, count: plan.files.length, freed, total: plan.total }); }
+      // Let Stop events run even for fast local filesystems.
+      await new Promise(r => setImmediate(r));
+    }
+    // Never recursively delete leftovers. Cancellation does not touch directories.
+    if (!cancelFlag) for (const d of [...plan.dirs].sort((a, b) => b.length - a.length)) {
+      if (cancelFlag) break;
+      if (!policy.reason(d, { cache: true }) && await noLinks(d)) try { await fsp.rmdir(d); } catch { }
+    }
+    return { freed, skipped, cancelled: cancelFlag };
+  } finally { clearing = false; plans.delete(id); }
+}
+module.exports = { scanCaches, clear, clearCache: (id, _close, progress) => clear(id, progress), cancelClear, setPolicy, plan: id => plans.get(id) };

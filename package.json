@@ -1,22 +1,24 @@
 {
   "name": "pc-cleanup",
   "productName": "PC Cleanup",
-  "version": "0.5.0",
-  "description": "Clean your PC like a game. Safe, fast, undoable.",
+  "version": "0.6.0",
+  "description": "Understand your storage. Protect important files. Review and recover changes.",
   "main": "main.js",
   "author": "PC Cleanup",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64",
-    "release": "electron-builder --win nsis --x64 --publish always"
+    "release": "electron-builder --win nsis --x64 --publish always",
+    "test": "node --test test/safety.test.js test/providers.test.js test/cache.test.js test/investigator.test.js",
+    "test:ui": "electron test/ui-smoke.cjs"
   },
   "dependencies": {
-    "electron-updater": "6.3.9"
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "electron": "33.2.1",
-    "electron-builder": "25.1.8",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
     "pe-library": "^1.0.1",
     "resedit": "^2.0.3"
   },
@@ -39,13 +41,24 @@
       "caches.js",
       "ai.js",
       "dropzone.js",
-      "renderer/**/*",
       "build/icon.png",
       "package.json",
-      "recycle.js"
+      "recycle.js",
+      "safety.js",
+      "operations.js",
+      "providers.js",
+      "investigator.js",
+      "allocated.js",
+      "renderer/index.html",
+      "renderer/workspace.js",
+      "renderer/workspace.css",
+      "renderer/drop.html",
+      "renderer/drop.js",
+      "renderer/fonts/**/*"
     ],
     "asarUnpack": [
-      "scanner.js"
+      "scanner.js",
+      "safety.js"
     ],
     "win": {
       "target": [
