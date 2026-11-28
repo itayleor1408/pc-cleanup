@@ -153,7 +153,7 @@ function keeperScore(f) {
   return s;
 }
 
-const MIN_DUP = 1e6; // copies under 1 MB free almost nothing and are slow to check in bulk
+const MIN_DUP = 256e3; // tiny files free almost nothing; everything above this is checked byte for byte
 async function findDuplicates() {
   stage = 2; post({}, true);
   const bySize = new Map();
@@ -169,7 +169,6 @@ async function findDuplicates() {
     for (const f of group) if (f._ph) { const a = byPart.get(f._ph); a ? a.push(f) : byPart.set(f._ph, [f]); }
     for (const g of byPart.values()) {
       if (g.length < 2 || skipDups) continue;
-      if (g[0].size <= 131072) { sets.push(g); continue; }
       // every byte must match, and the type must match
       const byFull = new Map();
       await pool(g, 3, async f => { await gate(); try { const h = await fullHash(f.p); const a = byFull.get(h); a ? a.push(f) : byFull.set(h, [f]); } catch { } });
