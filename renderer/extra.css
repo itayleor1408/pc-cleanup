@@ -116,3 +116,4 @@
 .arow.all{border-style:dashed}
 .orf{margin-top:14px}.orf summary{cursor:pointer;padding:4px 0}
 button.mt{font:inherit;color:inherit;text-align:start;cursor:pointer}button.mt[disabled]{cursor:default}
+.skipd{display:none;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.skipd.on{display:flex}

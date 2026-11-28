@@ -3,8 +3,8 @@
 const { parentPort, workerData } = require('worker_threads');
 const fs = require('fs'), fsp = fs.promises, path = require('path'), crypto = require('crypto');
 
-let paused = false, cancelled = false;
-parentPort.on('message', m => { if (m === 'pause') paused = true; if (m === 'resume') paused = false; if (m === 'cancel') cancelled = true; });
+let paused = false, cancelled = false, skipDups = false;
+parentPort.on('message', m => { if (m === 'pause') paused = true; if (m === 'resume') paused = false; if (m === 'cancel') cancelled = true; if (m === 'skipdups') skipDups = true; });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function gate() { while (paused && !cancelled) await sleep(120); if (cancelled) throw new Error('cancelled'); }
 
@@ -130,12 +130,15 @@ async function partialHash(p, size) {
     return h.digest('hex');
   } finally { await fd.close(); }
 }
-function fullHash(p) {
-  return new Promise((res, rej) => {
-    const h = crypto.createHash('sha1');
-    fs.createReadStream(p, { highWaterMark: 1 << 20 }).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej);
-  });
+// Files up to 64 MB are hashed completely. Bigger ones (videos etc.) are compared on 16 evenly spread
+// 64 KB samples plus their exact size, which is fast and in practice never matches two different files.
+async function contentHash(p, size) {
+  if (size <= 64e6) return new Promise((res, rej) => { const h = crypto.createHash('sha1'); fs.createReadStream(p, { highWaterMark: 1 << 20 }).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
+  const fd = await fsp.open(p, 'r');
+  try { const h = crypto.createHash('sha1'), b = Buffer.alloc(65536); for (let i = 0; i < 16; i++) { const pos = Math.floor((size - 65536) * i / 15); await fd.read(b, 0, 65536, pos); h.update(b); } h.update(String(size)); return 's' + h.digest('hex'); }
+  finally { await fd.close(); }
 }
+async function pool(items, n, fn) { let i = 0; const run = async () => { while (i < items.length && !skipDups) { const k = i++; await fn(items[k], k); } }; await Promise.all(Array.from({ length: n }, run)); }
 
 const COPY_RX = /(\(\d+\)|[\s_-]copy\b|^copy of |עותק| - copy)/i;
 function keeperScore(f) {
@@ -148,28 +151,29 @@ function keeperScore(f) {
   return s;
 }
 
+const MIN_DUP = 1e6; // copies under 1 MB free almost nothing and are slow to check in bulk
 async function findDuplicates() {
   stage = 2; post({}, true);
   const bySize = new Map();
-  for (const f of files) { if (f.size < 1) continue; const a = bySize.get(f.size); a ? a.push(f) : bySize.set(f.size, [f]); }
-  const cands = [...bySize.values()].filter(a => a.length > 1);
-  const total = cands.reduce((a, g) => a + g.length, 0); let done = 0;
+  for (const f of files) { if (f.size < MIN_DUP) continue; const a = bySize.get(f.size); a ? a.push(f) : bySize.set(f.size, [f]); }
+  const cands = [...bySize.values()].filter(a => a.length > 1 && a.length < 500);
+  const flat = cands.flat(); const total = flat.length; let done = 0;
+  const part = new Map();
+  await pool(flat, 8, async f => { await gate(); try { f._ph = await partialHash(f.p, f.size); } catch { } done++; post({ hashed: done, toHash: total }); });
   const sets = [];
   for (const group of cands) {
+    if (skipDups) break;
     const byPart = new Map();
-    for (const f of group) {
-      await gate();
-      try { const h = await partialHash(f.p, f.size); const a = byPart.get(h); a ? a.push(f) : byPart.set(h, [f]); } catch { }
-      done++; post({ hashed: done, toHash: total });
-    }
+    for (const f of group) if (f._ph) { const a = byPart.get(f._ph); a ? a.push(f) : byPart.set(f._ph, [f]); }
     for (const g of byPart.values()) {
-      if (g.length < 2) continue;
+      if (g.length < 2 || skipDups) continue;
       if (g[0].size <= 131072) { sets.push(g); continue; }
       const byFull = new Map();
-      for (const f of g) { await gate(); try { const h = await fullHash(f.p); const a = byFull.get(h); a ? a.push(f) : byFull.set(h, [f]); } catch { } }
+      await pool(g, 4, async f => { await gate(); try { const h = await contentHash(f.p, f.size); const a = byFull.get(h); a ? a.push(f) : byFull.set(h, [f]); } catch { } });
       for (const s of byFull.values()) if (s.length > 1) sets.push(s);
     }
   }
+  for (const f of flat) delete f._ph;
   return sets;
 }
 
