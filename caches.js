@@ -72,6 +72,26 @@ async function scanCaches() {
   plans = next; return out;
 }
 function cancelClear() { cancelFlag = true; }
+function taskkill(n, force) { return new Promise(r => require('child_process').execFile('taskkill', ['/IM', n, ...(force ? ['/F'] : []), '/T'], { windowsHide: true }, () => r())); }
+async function closeApp(def) {
+  if (!def.closable || process.platform !== 'win32') return false;
+  for (const n of def.proc) await taskkill(n, false);
+  for (let i = 0; i < 10; i++) { await sleep(500); const p = await runningProcs(); if (p && !def.proc.some(n => p.has(n))) return true; }
+  for (const n of def.proc) await taskkill(n, true);
+  await sleep(800); const p = await runningProcs(); return !!p && !def.proc.some(n => p.has(n));
+}
+// Old one-button flow: optionally close the app, then clear. Returns the v0.5 result shape.
+async function clearCache(id, closeFirst, onProgress = () => {}) {
+  let plan = plans.get(id);
+  if (!plan) { await scanCaches(); plan = plans.get(id); }
+  if (!plan) return { freed: 0, skipped: 0, error: 'unknown' };
+  const procs = await runningProcs();
+  if (!procs || plan.def.proc.some(n => procs.has(n))) {
+    if (!closeFirst || !plan.def.closable) return { freed: 0, skipped: 0, running: plan.def.app };
+    if (!await closeApp(plan.def)) return { freed: 0, skipped: 0, running: plan.def.app };
+  }
+  return clear(id, onProgress);
+}
 async function clear(id, onProgress = () => {}) {
   if (clearing) throw new Error('Another cache cleanup is running');
   const plan = plans.get(id); if (!plan) throw new Error('Rescan caches first');
@@ -98,4 +118,4 @@ async function clear(id, onProgress = () => {}) {
     return { freed, skipped, cancelled: cancelFlag };
   } finally { clearing = false; plans.delete(id); }
 }
-module.exports = { scanCaches, clear, clearCache: (id, _close, progress) => clear(id, progress), cancelClear, setPolicy, plan: id => plans.get(id) };
+module.exports = { scanCaches, clear, clearCache, cancelClear, setPolicy, plan: id => plans.get(id) };

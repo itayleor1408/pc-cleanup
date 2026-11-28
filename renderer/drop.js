@@ -32,7 +32,6 @@ addEventListener('drop', async e => {
 });
 async function go(dest) {
   const r = await window.drop.move(paths, dest);
-  if (r.staged) { panel.innerHTML = `<div class="msg">Added to Review in PC Cleanup</div>`; window.drop.openMain(); timer = setTimeout(collapse, 3000); return; }
   if (!r.done.length) { panel.innerHTML = `<div class="msg">${L.none}</div>`; timer = setTimeout(collapse, 2500); return; }
   orb.classList.add('ok');
   panel.innerHTML = `<div class="msg"><span>${esc(tf('moved', { d: dest.split(/[\\/]/).pop() }))}</span><button id="u">${L.undo}</button></div>`;

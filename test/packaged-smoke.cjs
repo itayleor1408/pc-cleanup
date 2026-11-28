@@ -17,7 +17,7 @@ async function wait(fn,label){for(let i=0;i<300;i++){if(await fn())return;await 
  processHandle.stderr.on('data',b=>fs.appendFileSync(path.join(dir,'stderr.log'),b));
  let target;await wait(async()=>{try{const list=await(await fetch('http://127.0.0.1:19387/json/list')).json();target=list.find(t=>t.type==='page');return !!target;}catch{return false;}},'packaged debugger');
  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});ws.onmessage=event=>{const msg=JSON.parse(event.data);if(msg.id&&pending.has(msg.id)){const p=pending.get(msg.id);pending.delete(msg.id);msg.error?p.reject(new Error(msg.error.message)):p.resolve(msg.result);}};
- await wait(()=>evaluate('!!document.getElementById("browseBig")'),'packaged preload');assert.equal(await evaluate('window.api.version()'),'0.6.0');
+ await wait(()=>evaluate('!!document.querySelector("#rail [data-v]")'),'packaged preload');assert.equal(await evaluate('window.api.version()'),require('../package.json').version);
  await evaluate(`window.api.scan(${JSON.stringify([root])})`);await wait(async()=>!!(await evaluate('window.api.library()')).summary,'packaged scanner worker');
  const list=await evaluate('window.api.query({})');assert.equal(list.total,3);assert.ok(list.items.find(f=>f.name==='keep.txt').protection);assert.ok(list.items.find(f=>f.name==='core.dll').protection);
  const rejected=await evaluate(`window.api.stage([{action:'quarantine',path:${JSON.stringify(path.join(root,'UE_5.5'))}}])`);assert.equal(rejected.added.length,0);

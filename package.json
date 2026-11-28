@@ -1,7 +1,7 @@
 {
   "name": "pc-cleanup",
   "productName": "PC Cleanup",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Understand your storage. Protect important files. Review and recover changes.",
   "main": "main.js",
   "author": "PC Cleanup",
@@ -49,12 +49,7 @@
       "providers.js",
       "investigator.js",
       "allocated.js",
-      "renderer/index.html",
-      "renderer/workspace.js",
-      "renderer/workspace.css",
-      "renderer/drop.html",
-      "renderer/drop.js",
-      "renderer/fonts/**/*"
+      "renderer/**/*"
     ],
     "asarUnpack": [
       "scanner.js",

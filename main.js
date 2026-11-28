@@ -9,7 +9,7 @@ const { createDropzone } = require('./dropzone');
 const { safeStorage } = require('electron');
 const RB = require('./recycle');
 const { createPolicy, discoverApps, within, norm } = require('./safety');
-const { createOperations } = require('./operations');
+const { createOperations, moveVerified } = require('./operations');
 const { createInvestigator } = require('./investigator');
 const CACHES = require('./caches');
 if (process.env.PCC_USER_DATA) app.setPath('userData', process.env.PCC_USER_DATA);
@@ -70,7 +70,7 @@ app.on('window-all-closed', () => app.quit());
 
 /* ---------- settings ---------- */
 ipcMain.handle('settings:get', () => readJSON(SETTINGS(), {}));
-ipcMain.handle('settings:set', (_e, patch) => { const allowed = ['lang','theme','roots','aiProvider','aiModels','aiConsent','allowPaidAI','dropzone']; const clean = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => allowed.includes(k))); if (clean.aiProvider && !['gemini','openrouter','ollama','claude'].includes(clean.aiProvider)) throw new Error('Unsupported AI provider'); if (clean.roots && (!Array.isArray(clean.roots) || clean.roots.some(p => typeof p !== 'string' || !path.isAbsolute(p)))) throw new Error('Invalid scan roots'); patchSettings(clean); return readJSON(SETTINGS(), {}); });
+ipcMain.handle('settings:set', (_e, patch) => { const blocked = ['protected']; /* protection only changes through protection:set */ const clean = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => !blocked.includes(k) && !k.startsWith('__'))); if (clean.aiProvider && !['gemini','openrouter','ollama','claude'].includes(clean.aiProvider)) throw new Error('Unsupported AI provider'); if (clean.roots && (!Array.isArray(clean.roots) || clean.roots.some(p => typeof p !== 'string' || !path.isAbsolute(p)))) throw new Error('Invalid scan roots'); patchSettings(clean); return readJSON(SETTINGS(), {}); });
 ipcMain.handle('theme:set', (_e, dark) => { try { win.setTitleBarOverlay({ color: '#00000000', symbolColor: dark ? '#8a928e' : '#5d635f', height: 36 }); } catch { } });
 
 /* ---------- folders and drives ---------- */
@@ -129,6 +129,7 @@ function visibleCards() {
   const appFiles = new Set(INDEX.filter(f => f.app).map(f => f.p));
   return CARDS.map(c => {
     if (c.k === 'cache') return c;
+    if (c.reason === 'app') return c.items.every(x => fs.existsSync(x.p)) && !(readJSON(SETTINGS(), {}).protected || []).some(x => norm(x.p) === norm(c.items[0].p)) ? c : { ...c, items: [] }; // program cards offer Uninstall, never Recycle
     const items = c.items.filter(x => fs.existsSync(x.p) && !policy.reason(x.p, { descendants: !!x.isDir }) && !appFiles.has(x.p));
     return { ...c, items, win: c.win ? items.length ? [Math.min(c.win[0] || 0, items.length - 1)] : [] : undefined };
   }).filter(c => c.items.length && (!['dups','photos','versions'].includes(c.k) || c.items.length > 1));
@@ -186,7 +187,6 @@ ipcMain.handle('recovery:purge', async (_e, ids) => {
 });
 ipcMain.handle('cache:rescan', async () => { const cards = await scanCaches(); CARDS = [...CARDS.filter(c => c.k !== 'cache'), ...cards]; return cards; });
 ipcMain.handle('cache:preview', (_e, id, offset = 0) => { const p = CACHES.plan(id); if (!p) throw new Error('Rescan caches first'); const start = Math.max(0, Number(offset) || 0); return { app: p.app, count: p.count, total: p.total, files: p.files.slice(start, start + 100) }; });
-ipcMain.handle('cache:cancel', () => cancelClear());
 
 /* ---------- previews ---------- */
 const knownPath = p => typeof p === 'string' && [...INDEX, ...DIRS].some(f => norm(f.p) === norm(p));
@@ -232,19 +232,151 @@ function isSystem(p) {
 function isProtected(p) { return !!policy.reason(p, { descendants: true }); }
 function insideRoots(p) { return policy.inside(p); }
 function freeName(p) { if (!fs.existsSync(p)) return p; const d = path.dirname(p), e = path.extname(p), b = path.basename(p, e); for (let i = 2; ; i++) { const q = path.join(d, `${b} (${i})${e}`); if (!fs.existsSync(q)) return q; } }
-async function destFor(key) {
+function destFor(key) {
   if (key === 'screenshots') return path.join(app.getPath('pictures'), 'Screenshots');
   if (key === 'private') return path.join(app.getPath('documents'), 'Private');
   return null;
 }
 
-/* All legacy entry points now stage work; execution is only through Review IDs. */
-async function runSteps(steps) { const r = await OPS.add(steps); send('library:changed'); return { done: [], failed: r.failed, staged: r.added.length }; }
-ipcMain.handle('act:apply', (_e, { action, paths, dest }) => runSteps(paths.map(p => ({ action, path: p, destination: destFor(dest) }))));
-ipcMain.handle('act:rename', (_e, items) => runSteps(items.map(i => ({ action: 'rename', path: i.p, new_name: i.newName }))));
-ipcMain.handle('act:undo', (_e, done) => OPS.restore((done || []).map(d => d.id).filter(Boolean)));
-ipcMain.handle('q:info', () => { const list = OPS.list().journal.filter(d => d.hold && d.status === 'done' && d.available); return { n: list.length, size: list.reduce((n, d) => n + (d.size || 0), 0) }; });
-ipcMain.handle('q:open', () => shell.openPath(UD()));
+const toRecycle = () => (readJSON(SETTINGS(), {}).removeTo || 'recycle') === 'recycle';
+const BIG = 4e9; // Windows may delete things this big for good instead of recycling them, so they go to a holding folder on the same drive
+// Verified move from the new engine: copies across drives are hash-checked before the original is removed.
+const movePath = (src, dst) => moveVerified(src, dst, { reason: () => null });
+function allowedSource(p) { if (isProtected(p)) return false; const n = path.resolve(p).toLowerCase(); return insideRoots(p) || n.startsWith(path.resolve(os.homedir()).toLowerCase() + path.sep); }
+ipcMain.handle('act:apply', async (_e, { action, paths, dest, sizes: known }) => {
+  if (action === 'quarantine' && toRecycle()) {
+    const ok = [], skipped = [], sizes = {}, done = [], manifest = readJSON(MANIFEST(), []), day = new Date().toISOString().slice(0, 10);
+    for (const src of paths) {
+      if (!fs.existsSync(src)) { skipped.push({ p: src, reason: 'missing' }); continue; }
+      if (isProtected(src) || !insideRoots(src)) { skipped.push({ p: src, reason: 'protected' }); continue; }
+      try { const st = await fsp.stat(src); sizes[src] = st.isDirectory() ? ((known && known[src]) || 0) : st.size; } catch { }
+      if ((sizes[src] || 0) > BIG) {
+        try { const to = path.join(path.parse(path.resolve(src)).root, 'PC Cleanup Holding', day, Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path.basename(src)); await movePath(src, to); done.push({ from: src, to, size: sizes[src], hold: true }); manifest.push({ from: src, to, size: sizes[src], t: Date.now(), hold: true }); }
+        catch (e) { skipped.push({ p: src, reason: 'locked' }); }
+        continue;
+      }
+      ok.push(src);
+    }
+    writeJSON(MANIFEST(), manifest);
+    const r = await RB.recycle(ok, sizes); return { done: [...done, ...r.done], skipped: [...skipped, ...r.skipped] };
+  }
+  const done = [], skipped = [];
+  const manifest = readJSON(MANIFEST(), []);
+  const day = new Date().toISOString().slice(0, 10);
+  for (const src of paths) {
+    try {
+      if (!fs.existsSync(src)) { skipped.push({ p: src, reason: 'missing' }); continue; }
+      if (isProtected(src) || !insideRoots(src)) { skipped.push({ p: src, reason: 'protected' }); continue; }
+      let to;
+      if (action === 'quarantine') to = path.join(QDIR(), day, Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path.basename(src));
+      else if (action === 'move') { const d = destFor(dest); if (!d) { skipped.push({ p: src, reason: 'dest' }); continue; } to = freeName(path.join(d, path.basename(src))); }
+      else continue;
+      let size = 0; try { const st = await fsp.stat(src); size = st.isDirectory() ? 0 : st.size; } catch { }
+      await movePath(src, to);
+      done.push({ from: src, to, size });
+      if (action === 'quarantine') manifest.push({ from: src, to, size, t: Date.now() });
+    } catch (e) {
+      skipped.push({ p: src, reason: ['EBUSY', 'EPERM', 'EACCES'].includes(e.code) ? 'locked' : 'error', msg: String(e.message || e) });
+    }
+  }
+  writeJSON(MANIFEST(), manifest);
+  return { done, skipped };
+});
+ipcMain.handle('act:rename', async (_e, items) => {
+  const done = [], skipped = [];
+  for (const it of items || []) {
+    try {
+      if (!fs.existsSync(it.p) || isProtected(it.p) || !insideRoots(it.p)) { skipped.push({ p: it.p, reason: 'protected' }); continue; }
+      const nn = String(it.newName || '').replace(/[\\/:*?"<>|]/g, '_').trim(); if (!nn) { skipped.push({ p: it.p, reason: 'name' }); continue; }
+      const to = freeName(path.join(path.dirname(it.p), nn)); await fsp.rename(it.p, to); done.push({ from: it.p, to, size: 0 });
+    } catch (e) { skipped.push({ p: it.p, reason: 'locked' }); }
+  }
+  return { done, skipped };
+});
+ipcMain.handle('act:purge', async (_e, done, labels) => {
+  const items = (done || []).filter(d => d.to && !d.mk && fs.existsSync(d.to) && (d.rb || d.hold || d.to.startsWith(QDIR())));
+  if (!items.length) return { removed: 0, none: true };
+  const size = items.reduce((a, d) => a + (d.size || 0), 0);
+  const r = await dialog.showMessageBox(win, { type: 'warning', buttons: [labels.del, labels.cancel], defaultId: 1, cancelId: 1, title: labels.title, message: labels.msg.replace('{n}', items.length).replace('{s}', (size / 1e6).toFixed(1) + ' MB'), detail: labels.detail });
+  if (r.response !== 0) return { removed: 0 };
+  let removed = 0; const manifest = readJSON(MANIFEST(), []);
+  for (const d of items) { try { if (d.rb) { if (await RB.purge(d)) removed++; } else { await fsp.rm(path.dirname(d.to), { recursive: true, force: true }); removed++; const i = manifest.findIndex(m => m.to === d.to); if (i >= 0) manifest.splice(i, 1); } } catch { } }
+  writeJSON(MANIFEST(), manifest); return { removed };
+});
+ipcMain.handle('q:toRecycle', async () => {
+  const m = readJSON(MANIFEST(), []); let moved = 0; const keep = [];
+  for (const x of m) { if (x.hold) { keep.push(x); continue; } try { if (fs.existsSync(x.to)) { await shell.trashItem(x.to); moved++; try { const parent = path.dirname(x.to); if (!(await fsp.readdir(parent)).length) await fsp.rmdir(parent); } catch { } } } catch { keep.push(x); } }
+  writeJSON(MANIFEST(), keep); return moved;
+});
+ipcMain.handle('cache:clear', async (_e, id, closeFirst) => clearCache(id, !!closeFirst, p => send('cache:progress', p)));
+ipcMain.handle('cache:cancel', () => cancelClear());
+ipcMain.handle('act:undo', async (_e, done) => {
+  let ok = 0; const manifest = readJSON(MANIFEST(), []);
+  for (const d of [...(done || [])].reverse()) {
+    if (d.mk) { try { if (!(await fsp.readdir(d.mk)).length) { await fsp.rmdir(d.mk); ok++; } } catch { } continue; }
+    if (d.rb) { try { if (await RB.restore(d)) ok++; } catch { } continue; }
+    try {
+      if (!fs.existsSync(d.to)) continue;
+      const back = freeName(d.from);
+      await movePath(d.to, back); ok++;
+      const i = manifest.findIndex(m => m.to === d.to); if (i >= 0) manifest.splice(i, 1);
+      try { const parent = path.dirname(d.to); if (parent.startsWith(QDIR()) && !(await fsp.readdir(parent)).length) await fsp.rmdir(parent); } catch { }
+    } catch { }
+  }
+  writeJSON(MANIFEST(), manifest);
+  return ok;
+});
+ipcMain.handle('q:info', () => { const m = readJSON(MANIFEST(), []).filter(x => fs.existsSync(x.to)); return { n: m.length, size: m.reduce((a, x) => a + (x.size || 0), 0), dir: QDIR() }; });
+ipcMain.handle('q:open', () => { fs.mkdirSync(QDIR(), { recursive: true }); shell.openPath(QDIR()); });
+ipcMain.handle('q:empty', async (_e, days, labels) => {
+  const cut = Date.now() - days * 864e5; const m = readJSON(MANIFEST(), []);
+  const old = m.filter(x => x.t < cut && fs.existsSync(x.to));
+  if (!old.length) return { removed: 0, none: true };
+  const size = old.reduce((a, x) => a + (x.size || 0), 0);
+  const r = await dialog.showMessageBox(win, { type: 'warning', buttons: [labels.del, labels.cancel], defaultId: 1, cancelId: 1, title: labels.title, message: labels.msg.replace('{n}', old.length).replace('{s}', (size / 1e9).toFixed(2) + ' GB'), detail: labels.detail });
+  if (r.response !== 0) return { removed: 0 };
+  let removed = 0;
+  for (const x of old) { try { await fsp.rm(path.dirname(x.to), { recursive: true, force: true }); removed++; } catch { } }
+  writeJSON(MANIFEST(), m.filter(x => !old.includes(x)));
+  return { removed };
+});
+
+/* ---------- plan executor (AI plans and drop zone) ---------- */
+function allowedSource(p) { if (isProtected(p)) return false; const n = path.resolve(p).toLowerCase(); return insideRoots(p) || n.startsWith(path.resolve(os.homedir()).toLowerCase() + path.sep); }
+async function runSteps(steps) {
+  const done = [], failed = []; const manifest = readJSON(MANIFEST(), []); const day = new Date().toISOString().slice(0, 10);
+  for (const s of steps) {
+    const src = s.path ? path.resolve(s.path) : '';
+    try {
+      if (s.action === 'create_folder') {
+        if (isProtected(src)) { failed.push({ path: s.path, reason: 'protected place' }); continue; }
+        if (!fs.existsSync(src)) { await fsp.mkdir(src, { recursive: true }); done.push({ mk: src }); }
+        continue;
+      }
+      if (!fs.existsSync(src)) { failed.push({ path: s.path, reason: 'not found' }); continue; }
+      if (!allowedSource(src)) { failed.push({ path: s.path, reason: 'protected place' }); continue; }
+      let to = null, size = 0; try { const st = await fsp.stat(src); size = st.isDirectory() ? 0 : st.size; } catch { }
+      if (s.action === 'move') {
+        const dest = path.resolve(s.destination || ''); if (!s.destination || isProtected(dest)) { failed.push({ path: s.path, reason: 'bad destination' }); continue; }
+        if (dest.toLowerCase().startsWith(src.toLowerCase() + path.sep)) { failed.push({ path: s.path, reason: 'cannot move into itself' }); continue; }
+        if (!fs.existsSync(dest)) { await fsp.mkdir(dest, { recursive: true }); done.push({ mk: dest }); }
+        to = freeName(path.join(dest, path.basename(src)));
+      } else if (s.action === 'rename') {
+        const nn = String(s.new_name || '').replace(/[\\/:*?"<>|]/g, '_').trim(); if (!nn) { failed.push({ path: s.path, reason: 'bad name' }); continue; }
+        to = freeName(path.join(path.dirname(src), nn));
+      } else if (s.action === 'quarantine' && toRecycle()) {
+        const r = await RB.recycle([src], { [src]: size }); if (r.done.length) done.push(r.done[0]); else failed.push({ path: s.path, reason: 'in use or locked' }); continue;
+      } else if (s.action === 'quarantine') {
+        to = path.join(QDIR(), day, Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path.basename(src));
+      } else { failed.push({ path: s.path, reason: 'unknown action' }); continue; }
+      await movePath(src, to); done.push({ from: src, to, size });
+      if (s.action === 'quarantine') manifest.push({ from: src, to, size, t: Date.now() });
+    } catch (e) { failed.push({ path: s.path, reason: ['EBUSY', 'EPERM', 'EACCES'].includes(e.code) ? 'in use or locked' : 'error' }); }
+  }
+  writeJSON(MANIFEST(), manifest);
+  return { done, failed };
+}
+
 /* ---------- drop zone ---------- */
 let dz = null;
 const DZ = () => dz || (dz = createDropzone({
