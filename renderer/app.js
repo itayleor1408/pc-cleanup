@@ -5,7 +5,7 @@ I.mic='<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 
 const ic=(n,s=22,w=2)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 const T={en:{ai:'Assistant',fix:'Fix names',clear:'Clear',nHeb:'{n} broken Hebrew names',nHeb1:'1 broken Hebrew name',nCache:'{a} cache',nPhotos:'{n} photos of one moment',
-oHeb:'These names turned into gibberish (wrong encoding). The fixed names are shown on the card.',oCache:'Rebuilds itself automatically. Clearing it can’t be undone, and that’s fine: nothing of yours is in it.',oCacheMc:'Old logs and crash reports. Your worlds and saves are never touched.',oCacheRun:'{a} is running. Close it first, then clear.',
+oHeb:'These names turned into gibberish (wrong encoding). The fixed names are shown on the card.',oCache:'Rebuilds itself automatically. Clearing it can’t be undone, and that’s fine: nothing of yours is in it.',oCacheMc:'Old logs and crash reports. Your worlds and saves are never touched.',oCacheRun:'Couldn’t close {a}. Close it fully (also its icon near the clock), then try again — or skip this card.',
 oPhotos:'{a} is the sharpest.',oBlurry:'{n} blurry.',oSens:'Looks like a private document (ID, bank, passwords…). Keep these together in Documents\\Private.',
 sFix:'fix the names',sClear:'clear it',noUndo:'can’t be undone',cleared:'Cleared',closeFirst:'Close {a} first',
 aiHi:'What should we tidy up?',aiSub:'I see names, sizes, dates and folders, never what’s inside your files. Nothing changes until you approve it.',
@@ -40,7 +40,7 @@ version:'Version',checkUpd:'Check for updates',updNone:'You have the latest vers
 back:'Home',maybe:'Maybe',tray:'Quarantine',lvl:'Level',xpWhat:'XP counts decisions and tidy folders, never deleted gigabytes, so the game never pushes you to delete more.',unl:['Ocean accent color','Soft sound pack','Particle trails','Gold theme'],
 folders:{downloads:'Downloads',desktop:'Desktop',documents:'Documents',pictures:'Pictures',videos:'Videos'},session:'of'},
 he:{ai:'עוזר',fix:'לתקן שמות',clear:'לנקות',nHeb:'{n} שמות עבריים שבורים',nHeb1:'שם עברי שבור אחד',nCache:'מטמון של {a}',nPhotos:'{n} תמונות של אותו רגע',
-oHeb:'השמות האלה הפכו לג׳יבריש (קידוד שגוי). השמות המתוקנים מוצגים בכרטיס.',oCache:'נבנה מחדש לבד. אי אפשר לבטל את הניקוי, וזה בסדר: אין שם שום דבר שלך.',oCacheMc:'לוגים ודוחות קריסה ישנים. העולמות והשמירות שלך לא נוגעים בהם.',oCacheRun:'{a} פתוח. צריך לסגור אותו ואז לנקות.',
+oHeb:'השמות האלה הפכו לג׳יבריש (קידוד שגוי). השמות המתוקנים מוצגים בכרטיס.',oCache:'נבנה מחדש לבד. אי אפשר לבטל את הניקוי, וזה בסדר: אין שם שום דבר שלך.',oCacheMc:'לוגים ודוחות קריסה ישנים. העולמות והשמירות שלך לא נוגעים בהם.',oCacheRun:'לא הצלחנו לסגור את {a}. סגרו אותו לגמרי (גם את הסמל ליד השעון) ונסו שוב — או דלגו על הכרטיס.',
 oPhotos:'{a} הכי חדה.',oBlurry:'{n} מטושטשות.',oSens:'נראה כמו מסמך פרטי (ת״ז, בנק, סיסמאות…). כדאי לשמור אותם יחד ב-Documents\\Private.',
 sFix:'לתקן את השמות',sClear:'לנקות',noUndo:'אי אפשר לבטל',cleared:'נוקה',closeFirst:'צריך לסגור את {a}',
 aiHi:'מה נסדר?',aiSub:'אני רואה שמות, גדלים, תאריכים ותיקיות, אף פעם לא את התוכן של הקבצים. שום דבר לא משתנה בלי אישור שלך.',

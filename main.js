@@ -425,7 +425,10 @@ ipcMain.handle('voice:start', () => new Promise(res => {
   require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps], { windowsHide: true }, err => res(!err));
 }));
 
-const inspectFile = createInvestigator({ policy, settings: () => readJSON(SETTINGS(), {}), getKey, cacheFile: path.join(UD(), 'explanations.json'), readJSON, writeJSON, known: p => [...INDEX, ...DIRS].some(f => norm(f.p) === norm(p)) });
+const inspectFile = createInvestigator({ policy, settings: () => readJSON(SETTINGS(), {}), getKey, cacheFile: path.join(UD(), 'explanations.json'), readJSON, writeJSON, known: p => knownSet().has(norm(p)) });
+// Fast lookup of scanned paths, rebuilt only when the scan results change (was a full pass over every file per click).
+let KNOWN = null, KNOWN_FOR = null, KNOWN_N = -1;
+function knownSet() { if (KNOWN_FOR !== INDEX || KNOWN_N !== INDEX.length + DIRS.length) { KNOWN_N = INDEX.length + DIRS.length; KNOWN = new Set(); for (const f of INDEX) KNOWN.add(norm(f.p)); for (const f of DIRS) KNOWN.add(norm(f.p)); KNOWN_FOR = INDEX; } return KNOWN; }
 ipcMain.handle('file:explain', (_e, p, options) => inspectFile(p, options));
 ipcMain.handle('ai:test', async () => { const s = readJSON(SETTINGS(), {}); if (s.aiProvider !== 'ollama' && !s.aiConsent) throw new Error('Enable metadata sharing first'); const r = await require('./providers').request({ settings: s, key: getKey(), system: 'Reply briefly.', conv: [{ role: 'user', content: 'Reply: Connection working' }] }); return r.content.filter(b => b.type === 'text').map(b => b.text).join(' '); });
 

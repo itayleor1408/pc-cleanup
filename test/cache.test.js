@@ -63,3 +63,19 @@ test('a cache that is not running clears without closing anything', async () => 
   const r = await f.api.clearCache('edge', false);
   assert.equal(r.running, 'Microsoft Edge'); // still open and the user did not choose close & clear
 });
+test('close & clear still works when Windows cannot list running programs', async () => {
+  const f = edgeFixture({ relaunch: 0 }); const ctxExec = f.api; // rebuild with a failing process list
+  const L = path.resolve('VIRTUAL', 'Local'), cache = path.join(L, 'Microsoft', 'Edge', 'User Data', 'Default', 'Cache'); let deleted = 0;
+  const file = name => ({ name, isSymbolicLink: () => false, isDirectory: () => false });
+  const mock = { readdirSync: p => p === path.join(L, 'Microsoft', 'Edge', 'User Data') ? ['Default'] : [], promises: {
+    readdir: async p => p === cache ? Array.from({ length: 30 }, (_, i) => file('c' + i)) : [],
+    lstat: async p => ({ isSymbolicLink: () => false, isDirectory: () => !/^c\d+$/.test(path.basename(p)), isFile: () => /^c\d+$/.test(path.basename(p)), size: 10, mtimeMs: 1, ino: 1 }),
+    unlink: async () => { deleted++; }, rmdir: async () => {} } };
+  const cp = { execFile(cmd, args, opts, cb) { cb = cb || opts; if (cmd === 'tasklist' || cmd === 'powershell.exe') return cb(new Error('timed out')); cb(null, ''); } };
+  const context = { module: { exports: {} }, require: n => n === 'fs' ? mock : n === 'child_process' ? cp : require(n), process: { platform: 'win32', env: { LOCALAPPDATA: L, APPDATA: path.resolve('VIRTUAL', 'Roaming') } }, setTimeout: f2 => setImmediate(f2), setImmediate, Date, Promise, JSON, Map, Set, String, Number, Math, Array, Object, Error, Buffer };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../caches.js'), 'utf8'), context);
+  const api = context.module.exports; api.setPolicy({ reason: () => null });
+  const cards = await api.scanCaches(); assert.equal(cards.find(c => c.cacheId === 'edge').running, null, 'a failed check is not shown as "running"');
+  const r = await api.clearCache('edge', true); assert.equal(r.running, undefined); assert.equal(deleted, 30);
+  void ctxExec;
+});
