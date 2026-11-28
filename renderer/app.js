@@ -1,6 +1,7 @@
 'use strict';
 {
 const I={check:'<path d="M20 6 9 17l-5-5"/>',tray:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5l-2.5-6"/><path d="M6.5 7 4 13"/><path d="M12 3v8"/><path d="m8.5 7.5 3.5 3.5 3.5-3.5"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',box:'<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',star:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.1 2 9.3l6.9-1z"/>',fmove:'<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/><path d="M9 13h6"/><path d="m12.5 10 3 3-3 3"/>',folder:'<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',plug:'<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',play:'<path d="M6 4l14 8-14 8z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',pause:'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',hour:'<path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4A2 2 0 0 0 17 6.2V2"/>',drive:'<path d="M22 12H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/><path d="M6 16h.01M10 16h.01"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.9-4.5-8.6-10-8.6z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',film:'<rect x="2" y="2" width="20" height="20" rx="2.2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',game:'<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/>',ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',text:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'};
+I.mic='<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/>';
 const ic=(n,s=22,w=2)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 const T={en:{ai:'Assistant',fix:'Fix names',clear:'Clear',nHeb:'{n} broken Hebrew names',nHeb1:'1 broken Hebrew name',nCache:'{a} cache',nPhotos:'{n} photos of one moment',
@@ -9,7 +10,7 @@ oPhotos:'{a} is the sharpest.',oBlurry:'{n} blurry.',oSens:'Looks like a private
 sFix:'fix the names',sClear:'clear it',noUndo:'can’t be undone',cleared:'Cleared',closeFirst:'Close {a} first',
 aiHi:'What should we tidy up?',aiSub:'I see names, sizes, dates and folders, never what’s inside your files. Nothing changes until you approve it.',
 aiChips:['What’s taking the most space?','Show all my Premiere Pro projects','Big files I haven’t touched in 2 years','Organize my Downloads folder'],
-aiPh:'Ask anything about your files…',aiNoKey:'Add your Claude API key to use the assistant.',aiAddKey:'Add API key',aiNoScan:'Scan your folders first so I know what’s there.',aiNew:'New chat',
+aiPh:'What should I do?',aiNoKey:'Add your Claude API key to use the assistant.',aiAddKey:'Add API key',aiNoScan:'Scan your folders first so I know what’s there.',aiNew:'New chat',recent:'Recent requests',micT:'Speak instead of typing (Windows voice typing, Win+H)',micFail:'Couldn’t start voice typing. Press Win+H in the box instead.',seeing:'Sees',
 tSearch:'Searching files…',tSum:'Looking at what takes space…',tList:'Opening the folder…',tRel:'Reading the project and finding related files…',tAsk:'Asking you…',tPlan:'Preparing a plan…',
 showAll:'Show all {n}',filesTotal:'{n} files · {s}',cont:'Continue',approve:'Approve {n}',selAll:'All',selNone:'None',planDone:'Done: {n} changes',planFail:'{n} couldn’t be done',planCancel:'Not approved',chosen:'You chose: {a}',
 aCreate:'New folder',aMove:'Move',aRename:'Rename',aQuar:'Quarantine',
@@ -44,7 +45,7 @@ oPhotos:'{a} הכי חדה.',oBlurry:'{n} מטושטשות.',oSens:'נראה כ�
 sFix:'לתקן את השמות',sClear:'לנקות',noUndo:'אי אפשר לבטל',cleared:'נוקה',closeFirst:'צריך לסגור את {a}',
 aiHi:'מה נסדר?',aiSub:'אני רואה שמות, גדלים, תאריכים ותיקיות, אף פעם לא את התוכן של הקבצים. שום דבר לא משתנה בלי אישור שלך.',
 aiChips:['מה תופס הכי הרבה מקום?','תראה לי את כל פרויקטי הפרימייר','קבצים גדולים שלא נגעתי בהם שנתיים','תסדר לי את תיקיית ההורדות'],
-aiPh:'אפשר לשאול כל דבר על הקבצים…',aiNoKey:'צריך להוסיף מפתח API של Claude כדי להשתמש בעוזר.',aiAddKey:'להוסיף מפתח',aiNoScan:'קודם צריך לסרוק תיקיות כדי שאדע מה יש בהן.',aiNew:'שיחה חדשה',
+aiPh:'מה לעשות?',aiNoKey:'צריך להוסיף מפתח API של Claude כדי להשתמש בעוזר.',aiAddKey:'להוסיף מפתח',aiNoScan:'קודם צריך לסרוק תיקיות כדי שאדע מה יש בהן.',aiNew:'שיחה חדשה',recent:'בקשות אחרונות',micT:'לדבר במקום להקליד (הקלדה קולית של Windows, Win+H)',micFail:'לא הצלחתי להפעיל הקלדה קולית. אפשר ללחוץ Win+H בתוך התיבה.',seeing:'רואה',
 tSearch:'מחפש קבצים…',tSum:'בודק מה תופס מקום…',tList:'פותח את התיקייה…',tRel:'קורא את הפרויקט ומוצא קבצים קשורים…',tAsk:'שואל אותך…',tPlan:'מכין תוכנית…',
 showAll:'להציג את כל {n}',filesTotal:'{n} קבצים · {s}',cont:'להמשיך',approve:'לאשר {n}',selAll:'הכול',selNone:'כלום',planDone:'בוצע: {n} שינויים',planFail:'{n} לא הצליחו',planCancel:'לא אושר',chosen:'בחרת: {a}',
 aCreate:'תיקייה חדשה',aMove:'העברה',aRename:'שינוי שם',aQuar:'הסגר',
@@ -126,12 +127,12 @@ const thEl=(p,w,extra='')=>`<span class="ph skel" data-th="${esc(p)}" data-w="${
 const icEl=p=>`<span class="fti" data-ic="${esc(p)}"></span>`;
 
 /* ---------- rail and navigation ---------- */
-function rail(){const it=[['home','home'],['play','play'],['ai','spark'],['history','hist'],['settings','sliders']];const sc=S.scan&&!S.scan.done;
+function rail(){const it=[['home','home'],['play','play'],['history','hist'],['settings','sliders']];const sc=S.scan&&!S.scan.done;
  $('rail').innerHTML=it.map(([v,i])=>`<button class="rb${S.view===v||(v==='play'&&S.view==='scan')?' on':''}" data-v="${v}" data-tip="${t(v)}" aria-label="${t(v)}">${ic(i,22)}</button>`).join('')+`<div class="spacer"></div><div class="bgring${sc&&S.view!=='scan'?' on':''}" title="${t('scanning')}"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-dasharray="25 100.5" transform="rotate(-90 20 20)"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="1.2s" repeatCount="indefinite"/></circle></svg></div>`}
 function go(v){if(v==='play'&&!Q.length&&!(S.scan&&!S.scan.done)){v='home';openSheet()}
  if(v==='play'&&S.scan&&!S.scan.done)v='scan';
  S.view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));rail();
- if(v==='home')home();if(v==='scan')scanView();if(v==='play')playView();if(v==='history')histView();if(v==='settings')setView();if(v==='ai')renderChat()}
+ if(v==='home')home();if(v==='scan')scanView();if(v==='play')playView();if(v==='history')histView();if(v==='settings')setView()}
 $('rail').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
 
 /* ---------- home ---------- */
@@ -299,7 +300,7 @@ async function commit(a){const c=Q[S.idx];const card=$('card');busy=true;const g
 const tf2=tf;
 async function undoEntry(h){if(!h||h.undone||h.noUndo)return;h.undone=true;
  if(h.done&&h.done.length)await window.api.undo(h.done);
- S.xp=Math.max(0,S.xp-(h.xp||0));if(h.a==='plan'){const it=CHAT.find(x=>x.hid===h.id);if(it){it.undone=true;if(S.view==='ai')renderChat()}}if(h.a==='bin'){S.bytes=Math.max(0,S.bytes-(h.bytes||0));S.quar=Math.max(0,S.quar-(h.done||[]).length)}S.dec=Math.max(0,S.dec-1);
+ S.xp=Math.max(0,S.xp-(h.xp||0));if(h.a==='plan'){const it=CHAT.find(x=>x.hid===h.id);if(it){it.undone=true;chatUp()}}if(h.a==='bin'){S.bytes=Math.max(0,S.bytes-(h.bytes||0));S.quar=Math.max(0,S.quar-(h.done||[]).length)}S.dec=Math.max(0,S.dec-1);
  save({hist:S.hist,xp:S.xp});toast(t('mR'));sfx(500,.08);QI=await window.api.qInfo();
  const c=ALL.find(x=>x.id===h.cid);
  if(c&&main(c).p===h.p){c.decided=null;c.locked=false;const pos=Q.indexOf(c);if(pos>=0){Q.splice(pos,1);if(pos<S.idx)S.idx--}Q.splice(S.idx,0,c);
@@ -371,14 +372,21 @@ window.api.on('upd',u=>{const m={none:t('updNone'),available:tf('updAvail',{v:u.
 let CHAT=[],AIBUSY=false,HASKEY=false,INDEXED=0;const TOOLN={search_files:'tSearch',summarize:'tSum',list_folder:'tList',find_related:'tRel',ask_user:'tAsk',propose_plan:'tPlan'};
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').split('\n').map(l=>/^\s*[-•]\s+/.test(l)?'<li>'+l.replace(/^\s*[-•]\s+/,'')+'</li>':l).join('\n').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>');
 const ACT={create_folder:['aCreate','folder'],move:['aMove','fmove'],rename:['aRename','text'],quarantine:['aQuar','tray']};
+let RECENT=[],LASTREQ='',AIOPEN=false;
+function toggleAI(on){AIOPEN=on??!AIOPEN;$('aip').classList.toggle('on',AIOPEN);$('fab').classList.toggle('on',AIOPEN);if(AIOPEN){renderChat();setTimeout(()=>{const ta=$('aiIn');if(ta)ta.focus()},60)}}
+$('fab').innerHTML=ic('spark',24,2);$('fab').onclick=()=>toggleAI();
 async function renderChat(){HASKEY=await window.api.aiKeyHas();INDEXED=await window.api.aiIndexed();
- const el=$('ai');const empty=!CHAT.length;
- el.innerHTML=`<div class="chat"><div class="chead"><h1 style="margin:0">${t('ai')}</h1><span class="grow"></span>${CHAT.length?`<button class="btn" id="aiNew" style="height:40px">${ic('undo',16)}${t('aiNew')}</button>`:''}</div>
- <div class="msgs" id="msgs">${empty?emptyChat():CHAT.map(chatItem).join('')}${AIBUSY?'<div class="typing"><i></i><i></i><i></i></div>':''}</div>
- <form class="cin" id="cin"><textarea id="aiIn" rows="1" placeholder="${t('aiPh')}" dir="auto" ${HASKEY?'':'disabled'}></textarea><button class="btn pri" id="aiGo" aria-label="Send" ${HASKEY&&!AIBUSY?'':'disabled'}>${ic('play',16,0).replace('fill="none"','fill="currentColor"')}</button></form></div>`;
- bindChat();hydrate(el);const m=$('msgs');m.scrollTop=m.scrollHeight}
-function emptyChat(){if(!HASKEY)return `<div class="aiempty">${ic('spark',40,1.6)}<h2>${t('aiHi')}</h2><p class="mute">${t('aiNoKey')}</p><button class="btn pri" data-go="key">${ic('lock',16)}${t('aiAddKey')}</button></div>`;
- return `<div class="aiempty">${ic('spark',40,1.6)}<h2>${t('aiHi')}</h2><p class="mute">${INDEXED?t('aiSub'):t('aiNoScan')}</p>${INDEXED?`<div class="chips">${t('aiChips').map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:`<button class="btn pri" data-go="scan">${ic('search',16)}${t('scanBtn')}</button>`}</div>`}
+ const el=$('aip');const pend=CHAT.findIndex(x=>(x.type==='ask'&&!x.answered)||(x.type==='plan'&&(x.state==='pending'||x.state==='running')));
+ const shown=CHAT.map((it,i)=>i===pend?'':chatItem(it,i)).join('');
+ el.innerHTML=`<div class="req"><div class="aih"><b>${ic('spark',16)}${t('ai')}</b><button class="ibtn" id="aiX" aria-label="Close">${ic('x',16)}</button></div>
+ ${HASKEY&&INDEXED?`<div class="ctxp">${ic('eye',13)}<span dir="auto">${esc(t('seeing'))}: ${esc(ctxLabel())}</span></div>`:''}<form class="cin big" id="cin"><span class="sp">${ic('spark',20)}</span><textarea id="aiIn" rows="1" placeholder="${t('aiPh')}" dir="auto" ${HASKEY?'':'disabled'}></textarea><button type="button" class="ibtn mic" id="aiMic" title="${t('micT')}" aria-label="${t('micT')}" ${HASKEY?'':'disabled'}>${ic('mic',19)}</button><button class="btn pri" id="aiGo" aria-label="Send" ${HASKEY&&!AIBUSY?'':'disabled'}>${AIBUSY?'<span class="spin" style="border-top-color:#fff"></span>':ic('play',16,0).replace('fill="none"','fill="currentColor"')}</button></form>
+ ${!HASKEY||!INDEXED?emptyChat():!LASTREQ?`<div class="chips">${t('aiChips').map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="small mute" style="text-align:center">${t('aiSub')}</p>`:''}
+ ${LASTREQ?`<div class="out" id="msgs"><div class="rq" dir="auto">${ic('spark',15)}${esc(LASTREQ)}</div>${shown}${AIBUSY&&pend<0?'<div class="typing"><i></i><i></i><i></i></div>':''}</div>`:''}
+ ${RECENT.length?`<div class="recent"><div class="small mute">${t('recent')}</div>${RECENT.slice(-6).reverse().map(r=>`<button class="rrow" data-re="${esc(r.text)}" dir="auto">${ic('hist',15)}<span>${esc(r.text)}</span></button>`).join('')}</div>`:''}</div>`;
+ bindChat(el);hydrate(el);$('aiX').onclick=()=>toggleAI(false);el.scrollTop=el.scrollHeight;
+ const m=$('aim');if(pend>=0){$('aimb').innerHTML=chatItem(CHAT[pend],pend);m.classList.add('on');bindChat($('aimb'));hydrate($('aimb'))}else m.classList.remove('on')}
+function emptyChat(){if(!HASKEY)return `<div class="aiempty"><p class="mute">${t('aiNoKey')}</p><button class="btn pri" data-go="key">${ic('lock',16)}${t('aiAddKey')}</button></div>`;
+ return `<div class="aiempty"><p class="mute">${INDEXED?t('aiSub'):t('aiNoScan')}</p>${INDEXED?`<div class="chips">${t('aiChips').map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:`<button class="btn pri" data-go="scan">${ic('search',16)}${t('scanBtn')}</button>`}</div>`}
 function fileRow(f){return `<div class="frow"><span data-ic="${esc(f.p)}" class="fti"></span><span class="fn"><b dir="${FD()}">${esc(f.name)}</b><small dir="ltr">${esc(dirOf(f.p))}</small></span><span class="small mute">${fmt(f.size)}</span><span class="small mute fdt">${dt(f.mtime)}</span><button class="ibtn" data-op="${esc(f.p)}" title="${t('open')}">${ic('ext',15)}</button><button class="ibtn" data-sh="${esc(f.p)}" title="${t('showIn')}">${ic('folder',15)}</button></div>`}
 function chatItem(it,i){
  if(it.type==='user')return `<div class="bub me" dir="auto">${esc(it.text)}</div>`;
@@ -394,12 +402,13 @@ function chatItem(it,i){
   <div class="steps">${it.steps.map((x,j)=>{const [lk,icn]=ACT[x.action]||['aMove','fmove'];const tgt=x.action==='move'?' → '+base(x.destination||''):x.action==='rename'?' → '+(x.new_name||''):'';return `<label class="stp${it.sel.includes(j)?' on':''}"><input type="checkbox" data-pst="${i}" data-j="${j}" ${it.sel.includes(j)?'checked':''} ${st!=='pending'?'disabled':''}><span class="bx">${ic('check',12,3)}</span><span class="sic">${ic(icn,15)}</span><span class="fn"><b dir="auto">${t(lk)}: ${esc(base(x.path))}${esc(tgt)}</b>${x.reason?`<small dir="${FD()}">${esc(x.reason)}</small>`:''}</span><span class="small mute">${x.size?fmt(x.size):''}</span></label>`}).join('')}</div>
   ${st==='pending'?`<div class="row"><button class="btn pri" data-papp="${i}" ${nSel?'':'disabled'}>${ic('check',16)}${tf('approve',{n:nSel})}</button><button class="btn" data-pcx="${i}">${t('cancel')}</button></div>`:st==='done'?`<div class="row"><span class="small">${tf('planDone',{n:it.okN})}${it.failN?' · '+tf('planFail',{n:it.failN}):''}</span>${it.undone?`<span class="small mute">${t('undone')}</span>`:`<button class="btn" data-pundo="${i}" style="height:38px">${ic('undo',15)}${t('undo')}</button>`}</div>`:st==='cancelled'?`<div class="small mute">${t('planCancel')}</div>`:'<div class="tl"><span class="spin"></span></div>'}</div>`}
  return ''}
-function bindChat(){const el=$('ai');
- if($('aiNew'))$('aiNew').onclick=async()=>{await window.api.aiReset();CHAT=[];AIBUSY=false;renderChat()};
- el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='key'){S.cat=4;go('settings')}else openSheet()});
+function bindChat(el){
+ el.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>aiSend(b.dataset.re));
+ el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{toggleAI(false);if(b.dataset.go==='key'){S.cat=4;go('settings')}else openSheet()});
  el.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>aiSend(b.dataset.chip));
- const ta=$('aiIn');if(ta){ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend(ta.value)}};if(HASKEY&&!AIBUSY)ta.focus()}
- $('cin').onsubmit=e=>{e.preventDefault();aiSend($('aiIn').value)};
+ const ta=el.querySelector('#aiIn');if(ta){ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend(ta.value)}};if(HASKEY&&!AIBUSY)ta.focus()}
+ const mic=el.querySelector('#aiMic');if(mic)mic.onclick=async()=>{const ta=$('aiIn');ta.focus();mic.classList.add('rec');const ok=await window.api.voice();setTimeout(()=>mic.classList.remove('rec'),4000);if(!ok)toast(t('micFail'))};
+ const cf=el.querySelector('#cin');if(cf)cf.onsubmit=e=>{e.preventDefault();aiSend($('aiIn').value)};
  el.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>openFile(b.dataset.op));el.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>window.api.show(b.dataset.sh));
  el.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{CHAT[+b.dataset.more].open=true;renderChat()});
  el.querySelectorAll('[data-ask]').forEach(inp=>inp.onchange=()=>{const it=CHAT[+inp.dataset.ask];const id=inp.dataset.oid;if(it.multi){it.sel=inp.checked?[...it.sel,id]:it.sel.filter(x=>x!==id)}else it.sel=[id];renderChat()});
@@ -411,8 +420,12 @@ function bindChat(){const el=$('ai');
  el.querySelectorAll('[data-papp]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.papp];it.state='running';window.api.aiAnswer(it.id,{approved:[...it.sel].sort((a,b)=>a-b)});renderChat()});
  el.querySelectorAll('[data-pcx]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.pcx];it.state='cancelled';window.api.aiAnswer(it.id,{cancel:true});renderChat()});
  el.querySelectorAll('[data-pundo]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.pundo];const h=S.hist.find(x=>x.id===it.hid);if(h)undoEntry(h)})}
-function aiSend(text){text=String(text||'').trim();if(!text||AIBUSY||!HASKEY)return;CHAT.push({type:'user',text});AIBUSY=true;renderChat();window.api.aiSend(text);sfx(560,.05)}
-const chatUp=()=>{if(S.view==='ai')renderChat()};
+function screenCtx(){const o={screen:S.view==='play'?'cleanup cards':S.view,scanned_folders:S.roots};
+ if(S.view==='play'&&Q[S.idx]){const c=Q[S.idx];o.current_card={title:nameOf(c),kind:c.k,reason:c.reason||undefined,note:noteOf(c),items:c.items.slice(0,25).map((x,i)=>({path:x.p,size_mb:Math.round((x.size||0)/1e5)/10,changed:x.mtime?new Date(x.mtime).toISOString().slice(0,10):undefined,starred:c.win?c.win.includes(i):undefined,same_as:x.keeper||undefined,fixed_name:x.newName||undefined}))}}
+ if(S.view==='history')o.recent_actions=S.hist.slice(-8).map(h=>({action:h.a,what:h.label,undone:h.undone}));return o}
+function ctxLabel(){if(S.view==='play'&&Q[S.idx])return nameOf(Q[S.idx]);return t(S.view)||''}
+function aiSend(text){text=String(text||'').trim();if(!text||AIBUSY||!HASKEY)return;if(LASTREQ){RECENT=RECENT.filter(r=>r.text!==LASTREQ);RECENT.push({text:LASTREQ})}if(RECENT.some(r=>r.text===text))RECENT=RECENT.filter(r=>r.text!==text);LASTREQ=text;CHAT=[];AIBUSY=true;renderChat();window.api.aiSend(text,screenCtx());sfx(560,.05)}
+const chatUp=()=>{if(AIOPEN||CHAT.some(x=>(x.type==='ask'&&!x.answered)||(x.type==='plan'&&x.state==='pending')))renderChat();$('fab').classList.toggle('busy',AIBUSY)};
 window.api.on('ai:busy',b=>{AIBUSY=b;chatUp()});
 window.api.on('ai:msg',m=>{CHAT.push({type:'ai',text:m.text});chatUp()});
 window.api.on('ai:tool',m=>{if(m.name==='ask_user'||m.name==='propose_plan')return;CHAT.push({type:'tool',name:m.name});chatUp()});
@@ -442,8 +455,12 @@ function run(){if(raf)return;const f=()=>{cx.clearRect(0,0,innerWidth,innerHeigh
 let ac=null;function sfx(f,d,type='sine'){if(!S.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f*(.97+Math.random()*.06);g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(type==='square'?.03:.08,ac.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.15)}catch(e){}}
 
 /* ---------- keyboard ---------- */
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoLast();return}
+addEventListener('keydown',e=>{const typing=e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+ if(typing){if(e.key==='Escape'&&AIOPEN&&!$('aim').classList.contains('on'))toggleAI(false);return}
+ if(e.key==='Escape'&&AIOPEN&&!$('aim').classList.contains('on')&&!CM){toggleAI(false);return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoLast();return}
  if(CM){const f=rtl()?-1:1;if(e.key==='Escape')closeCmp();else if(e.key==='ArrowRight')navCmp(f);else if(e.key==='ArrowLeft')navCmp(-f);else if(e.key.toLowerCase()==='k')setCmp(true);else if(e.key.toLowerCase()==='q'||e.key==='Delete')setCmp(false);else if(e.key==='Enter')applyCmp();else return;e.preventDefault();return}
+ if(e.key==='Escape'&&$('aim').classList.contains('on')){const b=$('aimb').querySelector('[data-anx],[data-pcx]');if(b)b.click();return}
  if(e.key==='Escape'){if(S.peek&&S.view==='play'){togglePeek();return}closeSheet();$('play').classList.remove('asking');return}
  if(S.view!=='play'||S.idx>=Q.length||$('sheet').classList.contains('on'))return;
  const c=Q[S.idx];const fwd=rtl()?'ArrowLeft':'ArrowRight',bk=rtl()?'ArrowRight':'ArrowLeft';const k=e.key.toLowerCase();

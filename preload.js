@@ -31,9 +31,10 @@ contextBridge.exposeInMainWorld('api', {
   aiKeySet: k => ipcRenderer.invoke('ai:key:set', k),
   aiKeyHas: () => ipcRenderer.invoke('ai:key:has'),
   aiKeyClear: () => ipcRenderer.invoke('ai:key:clear'),
-  aiSend: t => ipcRenderer.invoke('ai:send', t),
+  aiSend: (t, ctx) => ipcRenderer.invoke('ai:send', t, ctx),
   aiAnswer: (id, d) => ipcRenderer.invoke('ai:answer', id, d),
   aiReset: () => ipcRenderer.invoke('ai:reset'),
   aiIndexed: () => ipcRenderer.invoke('ai:indexed'),
+  voice: () => ipcRenderer.invoke('voice:start'),
   on
 });

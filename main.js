@@ -283,10 +283,16 @@ const AI = createAI({
 ipcMain.handle('ai:key:set', (_e, k) => { if (!safeStorage.isEncryptionAvailable()) return { ok: false, reason: 'encryption' }; const key = String(k || '').trim(); if (!/^sk-ant-/.test(key)) return { ok: false, reason: 'format' }; fs.mkdirSync(UD(), { recursive: true }); fs.writeFileSync(KEYF(), safeStorage.encryptString(key)); return { ok: true }; });
 ipcMain.handle('ai:key:has', () => !!getKey());
 ipcMain.handle('ai:key:clear', () => { try { fs.unlinkSync(KEYF()); } catch { } return true; });
-ipcMain.handle('ai:send', (_e, text) => AI.send(String(text || '').slice(0, 4000)));
+ipcMain.handle('ai:send', (_e, text, ctx) => { if (AI.isBusy()) return false; AI.reset(); let msg = String(text || '').slice(0, 4000); if (ctx) msg = '[What the user sees in the app right now: ' + JSON.stringify(ctx).slice(0, 6000) + ']\n\n' + msg; return AI.send(msg); });
 ipcMain.handle('ai:answer', (_e, id, data) => AI.answer(id, data));
 ipcMain.handle('ai:reset', () => AI.reset());
 ipcMain.handle('ai:indexed', () => INDEX.length);
+// Mic: starts Windows voice typing (same as pressing Win+H) in the focused text box.
+ipcMain.handle('voice:start', () => new Promise(res => {
+  if (process.platform !== 'win32') return res(false);
+  const ps = "$s='[DllImport(\"user32.dll\")] public static extern void keybd_event(byte b, byte s, uint f, UIntPtr e);';$k=Add-Type -MemberDefinition $s -Name K -Namespace W -PassThru;$z=[UIntPtr]::Zero;$k::keybd_event(0x5B,0,0,$z);$k::keybd_event(0x48,0,0,$z);$k::keybd_event(0x48,0,2,$z);$k::keybd_event(0x5B,0,2,$z)";
+  require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps], { windowsHide: true }, err => res(!err));
+}));
 
 /* ---------- updates ---------- */
 function setupUpdater() {
