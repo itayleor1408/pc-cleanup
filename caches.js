@@ -81,28 +81,49 @@ async function closeApp(def) {
   for (const n of def.proc) await taskkill(n, true);
   await sleep(800); const p = await runningProcs(); return !def.proc.some(n => p.has(n));
 }
-async function clearCache(id, closeFirst) {
+let cancelFlag = false;
+function cancelClear() { cancelFlag = true; }
+// Deletes the cache contents file by file, reporting progress, so the app never looks stuck.
+async function clearCache(id, closeFirst, onProgress = () => {}) {
   const def = ALLOWED.get(id); if (!def) return { freed: 0, skipped: 0, error: 'unknown' };
+  cancelFlag = false;
   let procs = await runningProcs();
-  if (def.proc.some(n => procs.has(n)) && closeFirst) { await closeApp(def); procs = await runningProcs(); }
-  if (def.proc.some(n => procs.has(n))) return { freed: 0, skipped: 0, running: def.app };
-  let freed = 0, skipped = 0;
+  if (def.proc.some(n => procs.has(n))) {
+    if (!closeFirst || !def.closable) return { freed: 0, skipped: 0, running: def.app };
+    onProgress({ phase: 'closing', app: def.app });
+    await closeApp(def); procs = await runningProcs();
+    if (def.proc.some(n => procs.has(n))) return { freed: 0, skipped: 0, running: def.app };
+  }
+  // 1. list what will be removed
+  onProgress({ phase: 'listing', app: def.app });
+  const filesToDel = [], dirsToDel = []; let total = 0;
   for (const d of def.paths) {
     let ents; try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch { continue; }
     for (const e of ents) {
-      const p = path.join(d, e.name), low = e.name.toLowerCase();
-      if (def.keep && def.keep.includes(low)) continue;
-      if (def.skip && def.skip.includes(low)) continue;
-      if (e.isSymbolicLink()) continue;
-      try {
-        const st = await fsp.stat(p);
-        if (def.olderThan && Date.now() - st.mtimeMs < def.olderThan) continue;
-        const sz = e.isDirectory() ? (await dirSize(p, {}, { n: 200000 })).size : st.size;
-        await fsp.rm(p, { recursive: true, force: true, maxRetries: 0 });
-        freed += sz;
-      } catch { skipped++; }
+      const low = e.name.toLowerCase(), p = path.join(d, e.name);
+      if ((def.keep && def.keep.includes(low)) || (def.skip && def.skip.includes(low)) || e.isSymbolicLink()) continue;
+      let st; try { st = await fsp.stat(p); } catch { continue; }
+      if (def.olderThan && Date.now() - st.mtimeMs < def.olderThan) continue;
+      if (!e.isDirectory()) { filesToDel.push([p, st.size]); total += st.size; continue; }
+      dirsToDel.push(p); const stack = [p];
+      while (stack.length) {
+        const c = stack.pop(); let en; try { en = await fsp.readdir(c, { withFileTypes: true }); } catch { continue; }
+        const stats = await Promise.all(en.map(x => x.isSymbolicLink() ? null : x.isDirectory() ? (stack.push(path.join(c, x.name)), null) : fsp.stat(path.join(c, x.name)).then(s2 => [path.join(c, x.name), s2.size]).catch(() => null)));
+        for (const r of stats) if (r) { filesToDel.push(r); total += r[1]; }
+      }
     }
   }
-  return { freed, skipped };
+  // 2. delete in small parallel batches
+  let freed = 0, skipped = 0, done = 0, last = 0;
+  for (let i = 0; i < filesToDel.length && !cancelFlag; i += 24) {
+    const batch = filesToDel.slice(i, i + 24);
+    const res = await Promise.all(batch.map(([p, sz]) => fsp.unlink(p).then(() => sz).catch(() => -1)));
+    for (const r of res) { if (r >= 0) freed += r; else skipped++; done++; }
+    const now = Date.now(); if (now - last > 120) { last = now; onProgress({ phase: 'clearing', app: def.app, done, count: filesToDel.length, freed, total }); }
+  }
+  // 3. remove the now-empty folders (only ones inside the cache)
+  for (const d of dirsToDel.reverse()) { try { await fsp.rm(d, { recursive: true, force: true, maxRetries: 0 }); } catch { } }
+  onProgress({ phase: 'done', app: def.app, done, count: filesToDel.length, freed, total });
+  return { freed, skipped, cancelled: cancelFlag };
 }
-module.exports = { scanCaches, clearCache };
+module.exports = { scanCaches, clearCache, cancelClear };

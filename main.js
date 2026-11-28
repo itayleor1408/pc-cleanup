@@ -3,7 +3,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage, Menu } = requir
 const path = require('path'), fs = require('fs'), fsp = fs.promises, os = require('os');
 const { Worker } = require('worker_threads');
 const { refinePhotos } = require('./photos');
-const { scanCaches, clearCache } = require('./caches');
+const { scanCaches, clearCache, cancelClear } = require('./caches');
 const { createAI } = require('./ai');
 const { createDropzone } = require('./dropzone');
 const { safeStorage } = require('electron');
@@ -210,7 +210,8 @@ ipcMain.handle('act:rename', async (_e, items) => {
   }
   return { done, skipped };
 });
-ipcMain.handle('cache:clear', async (_e, id, closeFirst) => clearCache(id, !!closeFirst));
+ipcMain.handle('cache:clear', async (_e, id, closeFirst) => clearCache(id, !!closeFirst, p => send('cache:progress', p)));
+ipcMain.handle('cache:cancel', () => cancelClear());
 ipcMain.handle('act:undo', async (_e, done) => {
   let ok = 0; const manifest = readJSON(MANIFEST(), []);
   for (const d of [...(done || [])].reverse()) {
