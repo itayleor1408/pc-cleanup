@@ -1,7 +1,7 @@
 {
   "name": "pc-cleanup",
   "productName": "PC Cleanup",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Understand your storage. Protect important files. Review and recover changes.",
   "main": "main.js",
   "author": "PC Cleanup",

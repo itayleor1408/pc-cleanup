@@ -60,6 +60,15 @@ app.whenReady().then(async () => {
     assert.equal((await js('window.api.getSettings()')).bigHide, true, 'choice is remembered');
     await shot('classic-hide-protected');
     await js(`document.getElementById('bigH').click()`); await wait(() => js('[...document.querySelectorAll("#big .bigi")].some(r=>r.textContent.includes("keep-me.txt"))'), 'show protected again');
+    // a file protected only because its folder is protected: clicking its shield explains and unprotects the folder
+    await js(`window.api.protect(${JSON.stringify(path.dirname(big))}, true)`); await js(`document.querySelector('#rail [data-v="big"]').click()`);
+    await wait(() => js('(document.querySelector("#big .bigi")?.textContent||"").includes("Protected")'), 'video shows protected via folder');
+    await js(`document.querySelector('#big [data-bp="0"]').click()`);
+    await wait(() => js('document.getElementById("sim").classList.contains("on") && (document.getElementById("simb").textContent||"").includes("nested")'), 'explains the folder rule');
+    await shot('classic-protected-by-folder');
+    await js(`document.querySelector('#simb [data-y]').click()`);
+    await wait(() => js('!(document.querySelector("#big .bigi")?.textContent||"").includes("Protected")'), 'video no longer protected');
+    assert.ok(!(await js('window.api.getSettings()')).protected.some(x => x.p === path.dirname(big)), 'folder rule removed');
     // why-is-this-here (local explanation, no AI)
     await js(`document.querySelector('#big [data-bw="0"]').click()`);
     await wait(() => js('!!document.querySelector("#whyB .notice")'), 'local explanation');
