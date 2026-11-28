@@ -1,7 +1,7 @@
 {
   "name": "pc-cleanup",
   "productName": "PC Cleanup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Clean your PC like a game. Safe, fast, undoable.",
   "main": "main.js",
   "author": "PC Cleanup",
@@ -33,7 +33,12 @@
     "files": [
       "main.js",
       "preload.js",
+      "preload-drop.js",
       "scanner.js",
+      "photos.js",
+      "caches.js",
+      "ai.js",
+      "dropzone.js",
       "renderer/**/*",
       "build/icon.png",
       "package.json"

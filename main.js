@@ -2,6 +2,12 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage, Menu } = require('electron');
 const path = require('path'), fs = require('fs'), fsp = fs.promises, os = require('os');
 const { Worker } = require('worker_threads');
+const { refinePhotos } = require('./photos');
+const { scanCaches, clearCache } = require('./caches');
+const { createAI } = require('./ai');
+const { createDropzone } = require('./dropzone');
+const { safeStorage } = require('electron');
+let INDEX = [], DIRS = [];
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
@@ -31,7 +37,7 @@ function createWindow() {
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(() => { createWindow(); setupUpdater(); });
+app.whenReady().then(() => { createWindow(); setupUpdater(); if (readJSON(SETTINGS(), {}).dropzone) DZ().open(); });
 app.on('window-all-closed', () => app.quit());
 
 /* ---------- settings ---------- */
@@ -42,7 +48,8 @@ ipcMain.handle('theme:set', (_e, dark) => { try { win.setTitleBarOverlay({ color
 /* ---------- folders and drives ---------- */
 ipcMain.handle('folders:defaults', () => {
   const list = [['downloads', 'downloads'], ['desktop', 'desktop'], ['documents', 'documents'], ['pictures', 'pictures'], ['videos', 'videos']];
-  return list.map(([k, n]) => { try { const p = app.getPath(n); return fs.existsSync(p) ? { key: k, p } : null; } catch { return null; } }).filter(Boolean);
+  const home = path.resolve(os.homedir()).toLowerCase();
+  return list.map(([k, n]) => { try { const p = app.getPath(n); return fs.existsSync(p) && path.resolve(p).toLowerCase() !== home ? { key: k, p } : null; } catch { return null; } }).filter(Boolean);
 });
 ipcMain.handle('folders:pick', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'multiSelections'] });
@@ -61,9 +68,23 @@ ipcMain.handle('drives', async () => {
 function workerPath() { return path.join(__dirname, 'scanner.js').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep); }
 ipcMain.handle('scan:start', (_e, roots) => {
   if (worker) { try { worker.terminate(); } catch { } }
-  const safe = (roots || []).filter(r => fs.existsSync(r) && !isProtected(r));
+  let safe = [...new Set((roots || []).map(r => path.resolve(r)))].filter(r => fs.existsSync(r) && !isProtected(r));
+  safe = safe.filter(r => !safe.some(o => o !== r && r.toLowerCase().startsWith(o.toLowerCase() + path.sep))); // skip folders already inside another chosen folder
   worker = new Worker(workerPath(), { workerData: { roots: safe } });
-  const w = worker; w.on('message', m => { send('scan:' + m.type, m); if (m.type !== 'progress') { w.terminate(); if (worker === w) worker = null; } });
+  const w = worker; w.on('message', async m => {
+    if (m.type === 'progress') { send('scan:progress', m); return; }
+    w.terminate(); if (worker === w) worker = null;
+    if (m.type !== 'done') { send('scan:' + m.type, m); return; }
+    INDEX = m.index || []; DIRS = m.dirIndex || [];
+    const cand = m.cards.filter(c => c.k === 'photosCand'); let cards = m.cards.filter(c => c.k !== 'photosCand');
+    send('scan:progress', { stage: 3, found: m.found, bytes: m.bytes, cur: '' });
+    let photos = []; try { photos = await refinePhotos(cand, (d, t) => send('scan:progress', { stage: 3, found: m.found, bytes: m.bytes, cur: '', hashed: d, toHash: t })); } catch { }
+    let caches = []; try { caches = await scanCaches(); } catch { }
+    const order = { cache: 0, dups: 1, empty: 2, partial: 3, hebfix: 4, photos: 6, versions: 7 };
+    cards = [...caches, ...photos, ...cards].sort((a, b) => (order[a.k] ?? (a.reason === 'sensitive' ? 5 : 8)) - (order[b.k] ?? (b.reason === 'sensitive' ? 5 : 8)));
+    cards.forEach((c, i) => { c.id = 'c' + Date.now().toString(36) + i; });
+    send('scan:done', { cards, found: m.found, bytes: m.bytes, files: INDEX.length });
+  });
   worker.on('error', e => { send('scan:error', { message: String(e.message || e) }); worker = null; });
   return true;
 });
@@ -125,6 +146,7 @@ async function movePath(src, dst) {
 }
 function destFor(key) {
   if (key === 'screenshots') return path.join(app.getPath('pictures'), 'Screenshots');
+  if (key === 'private') return path.join(app.getPath('documents'), 'Private');
   return null;
 }
 
@@ -152,9 +174,22 @@ ipcMain.handle('act:apply', async (_e, { action, paths, dest }) => {
   writeJSON(MANIFEST(), manifest);
   return { done, skipped };
 });
+ipcMain.handle('act:rename', async (_e, items) => {
+  const done = [], skipped = [];
+  for (const it of items || []) {
+    try {
+      if (!fs.existsSync(it.p) || isProtected(it.p) || !insideRoots(it.p)) { skipped.push({ p: it.p, reason: 'protected' }); continue; }
+      const nn = String(it.newName || '').replace(/[\\/:*?"<>|]/g, '_').trim(); if (!nn) { skipped.push({ p: it.p, reason: 'name' }); continue; }
+      const to = freeName(path.join(path.dirname(it.p), nn)); await fsp.rename(it.p, to); done.push({ from: it.p, to, size: 0 });
+    } catch (e) { skipped.push({ p: it.p, reason: 'locked' }); }
+  }
+  return { done, skipped };
+});
+ipcMain.handle('cache:clear', async (_e, id) => clearCache(id));
 ipcMain.handle('act:undo', async (_e, done) => {
   let ok = 0; const manifest = readJSON(MANIFEST(), []);
-  for (const d of done || []) {
+  for (const d of [...(done || [])].reverse()) {
+    if (d.mk) { try { if (!(await fsp.readdir(d.mk)).length) { await fsp.rmdir(d.mk); ok++; } } catch { } continue; }
     try {
       if (!fs.existsSync(d.to)) continue;
       const back = freeName(d.from);
@@ -180,6 +215,78 @@ ipcMain.handle('q:empty', async (_e, days, labels) => {
   writeJSON(MANIFEST(), m.filter(x => !old.includes(x)));
   return { removed };
 });
+
+/* ---------- plan executor (AI plans and drop zone) ---------- */
+function allowedSource(p) { if (isProtected(p)) return false; const n = path.resolve(p).toLowerCase(); return insideRoots(p) || n.startsWith(path.resolve(os.homedir()).toLowerCase() + path.sep); }
+async function runSteps(steps) {
+  const done = [], failed = []; const manifest = readJSON(MANIFEST(), []); const day = new Date().toISOString().slice(0, 10);
+  for (const s of steps) {
+    const src = s.path ? path.resolve(s.path) : '';
+    try {
+      if (s.action === 'create_folder') {
+        if (isProtected(src)) { failed.push({ path: s.path, reason: 'protected place' }); continue; }
+        if (!fs.existsSync(src)) { await fsp.mkdir(src, { recursive: true }); done.push({ mk: src }); }
+        continue;
+      }
+      if (!fs.existsSync(src)) { failed.push({ path: s.path, reason: 'not found' }); continue; }
+      if (!allowedSource(src)) { failed.push({ path: s.path, reason: 'protected place' }); continue; }
+      let to = null, size = 0; try { const st = await fsp.stat(src); size = st.isDirectory() ? 0 : st.size; } catch { }
+      if (s.action === 'move') {
+        const dest = path.resolve(s.destination || ''); if (!s.destination || isProtected(dest)) { failed.push({ path: s.path, reason: 'bad destination' }); continue; }
+        if (dest.toLowerCase().startsWith(src.toLowerCase() + path.sep)) { failed.push({ path: s.path, reason: 'cannot move into itself' }); continue; }
+        if (!fs.existsSync(dest)) { await fsp.mkdir(dest, { recursive: true }); done.push({ mk: dest }); }
+        to = freeName(path.join(dest, path.basename(src)));
+      } else if (s.action === 'rename') {
+        const nn = String(s.new_name || '').replace(/[\\/:*?"<>|]/g, '_').trim(); if (!nn) { failed.push({ path: s.path, reason: 'bad name' }); continue; }
+        to = freeName(path.join(path.dirname(src), nn));
+      } else if (s.action === 'quarantine') {
+        to = path.join(QDIR(), day, Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path.basename(src));
+      } else { failed.push({ path: s.path, reason: 'unknown action' }); continue; }
+      await movePath(src, to); done.push({ from: src, to, size });
+      if (s.action === 'quarantine') manifest.push({ from: src, to, size, t: Date.now() });
+    } catch (e) { failed.push({ path: s.path, reason: ['EBUSY', 'EPERM', 'EACCES'].includes(e.code) ? 'in use or locked' : 'error' }); }
+  }
+  writeJSON(MANIFEST(), manifest);
+  return { done, failed };
+}
+
+/* ---------- drop zone ---------- */
+let dz = null;
+const DZ = () => dz || (dz = createDropzone({
+  preload: path.join(__dirname, 'preload-drop.js'), html: path.join(__dirname, 'renderer', 'drop.html'),
+  readSettings: () => readJSON(SETTINGS(), {}), writeSettings: p => writeJSON(SETTINGS(), { ...readJSON(SETTINGS(), {}), ...p }), isProtected,
+  moveFiles: async (paths, dest) => {
+    const res = await runSteps(paths.map(p => ({ action: 'move', path: p, destination: dest })));
+    if (res.done.some(d => !d.mk)) {
+      const st = readJSON(SETTINGS(), {}); const hist = st.hist || [];
+      hist.push({ id: Date.now().toString(36) + 'd', t: Date.now(), a: 'drop', label: paths.length > 1 ? paths.length + ' files → ' + path.basename(dest) : path.basename(paths[0]) + ' → ' + path.basename(dest), p: paths[0], bytes: 0, xp: 5, done: res.done, undone: false });
+      writeJSON(SETTINGS(), { ...st, hist: hist.slice(-400) }); send('hist:changed');
+    }
+    return res;
+  }
+}));
+ipcMain.handle('drop:suggest', (_e, paths) => DZ().suggest(paths));
+ipcMain.handle('drop:move', (_e, paths, dest) => DZ().move(paths, dest));
+ipcMain.handle('drop:pick', () => DZ().pick());
+ipcMain.handle('drop:expand', (_e, on) => DZ().expand(on));
+ipcMain.handle('dropzone:set', (_e, on) => { writeJSON(SETTINGS(), { ...readJSON(SETTINGS(), {}), dropzone: !!on }); if (on) DZ().open(); else DZ().close(); return on; });
+ipcMain.handle('app:focus', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+
+/* ---------- AI assistant ---------- */
+const KEYF = () => path.join(UD(), 'ai.key');
+function getKey() { if (process.env.PCC_AI_KEY) return process.env.PCC_AI_KEY; try { const b = fs.readFileSync(KEYF()); return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(b) : null; } catch { return null; } }
+const AI = createAI({
+  getIndex: () => INDEX, getDirs: () => DIRS, getRoots: () => readJSON(SETTINGS(), {}).roots || [], send, runSteps, getKey,
+  readSettings: () => readJSON(SETTINGS(), {}), writeSettings: p => writeJSON(SETTINGS(), { ...readJSON(SETTINGS(), {}), ...p }),
+  folders: () => { const o = {}; for (const n of ['desktop', 'documents', 'downloads', 'pictures', 'videos', 'music']) { try { o[n] = app.getPath(n); } catch { } } return o; }
+});
+ipcMain.handle('ai:key:set', (_e, k) => { if (!safeStorage.isEncryptionAvailable()) return { ok: false, reason: 'encryption' }; const key = String(k || '').trim(); if (!/^sk-ant-/.test(key)) return { ok: false, reason: 'format' }; fs.mkdirSync(UD(), { recursive: true }); fs.writeFileSync(KEYF(), safeStorage.encryptString(key)); return { ok: true }; });
+ipcMain.handle('ai:key:has', () => !!getKey());
+ipcMain.handle('ai:key:clear', () => { try { fs.unlinkSync(KEYF()); } catch { } return true; });
+ipcMain.handle('ai:send', (_e, text) => AI.send(String(text || '').slice(0, 4000)));
+ipcMain.handle('ai:answer', (_e, id, data) => AI.answer(id, data));
+ipcMain.handle('ai:reset', () => AI.reset());
+ipcMain.handle('ai:indexed', () => INDEX.length);
 
 /* ---------- updates ---------- */
 function setupUpdater() {

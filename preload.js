@@ -25,5 +25,15 @@ contextBridge.exposeInMainWorld('api', {
   version: () => ipcRenderer.invoke('app:version'),
   checkUpdate: () => ipcRenderer.invoke('upd:check'),
   installUpdate: () => ipcRenderer.invoke('upd:install'),
+  rename: items => ipcRenderer.invoke('act:rename', items),
+  cacheClear: id => ipcRenderer.invoke('cache:clear', id),
+  setDropzone: on => ipcRenderer.invoke('dropzone:set', on),
+  aiKeySet: k => ipcRenderer.invoke('ai:key:set', k),
+  aiKeyHas: () => ipcRenderer.invoke('ai:key:has'),
+  aiKeyClear: () => ipcRenderer.invoke('ai:key:clear'),
+  aiSend: t => ipcRenderer.invoke('ai:send', t),
+  aiAnswer: (id, d) => ipcRenderer.invoke('ai:answer', id, d),
+  aiReset: () => ipcRenderer.invoke('ai:reset'),
+  aiIndexed: () => ipcRenderer.invoke('ai:indexed'),
   on
 });

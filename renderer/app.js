@@ -3,10 +3,22 @@
 const I={check:'<path d="M20 6 9 17l-5-5"/>',tray:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5l-2.5-6"/><path d="M6.5 7 4 13"/><path d="M12 3v8"/><path d="m8.5 7.5 3.5 3.5 3.5-3.5"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',box:'<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',star:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.1 2 9.3l6.9-1z"/>',fmove:'<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/><path d="M9 13h6"/><path d="m12.5 10 3 3-3 3"/>',folder:'<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',plug:'<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',play:'<path d="M6 4l14 8-14 8z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',pause:'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',hour:'<path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4A2 2 0 0 0 17 6.2V2"/>',drive:'<path d="M22 12H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/><path d="M6 16h.01M10 16h.01"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.9-4.5-8.6-10-8.6z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',film:'<rect x="2" y="2" width="20" height="20" rx="2.2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',game:'<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/>',ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',text:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'};
 const ic=(n,s=22,w=2)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
-const T={en:{home:'Home',play:'Play',history:'History',settings:'Settings',free:'Free',used:'Used',freeOf:'GB free of {t}',inq:'in quarantine',start:'Start',resume:'Resume',cmap:'Clean map',notScanned:'not scanned',leftN:'{n} left',clean:'clean',
+const T={en:{ai:'Assistant',fix:'Fix names',clear:'Clear',nHeb:'{n} broken Hebrew names',nHeb1:'1 broken Hebrew name',nCache:'{a} cache',nPhotos:'{n} photos of one moment',
+oHeb:'These names turned into gibberish (wrong encoding). The fixed names are shown on the card.',oCache:'Rebuilds itself automatically. Clearing it can’t be undone, and that’s fine: nothing of yours is in it.',oCacheMc:'Old logs and crash reports. Your worlds and saves are never touched.',oCacheRun:'{a} is running. Close it first, then clear.',
+oPhotos:'{a} is the sharpest.',oBlurry:'{n} blurry.',oSens:'Looks like a private document (ID, bank, passwords…). Keep these together in Documents\\Private.',
+sFix:'fix the names',sClear:'clear it',noUndo:'can’t be undone',cleared:'Cleared',closeFirst:'Close {a} first',
+aiHi:'What should we tidy up?',aiSub:'I see names, sizes, dates and folders, never what’s inside your files. Nothing changes until you approve it.',
+aiChips:['What’s taking the most space?','Show all my Premiere Pro projects','Big files I haven’t touched in 2 years','Organize my Downloads folder'],
+aiPh:'Ask anything about your files…',aiNoKey:'Add your Claude API key to use the assistant.',aiAddKey:'Add API key',aiNoScan:'Scan your folders first so I know what’s there.',aiNew:'New chat',
+tSearch:'Searching files…',tSum:'Looking at what takes space…',tList:'Opening the folder…',tRel:'Reading the project and finding related files…',tAsk:'Asking you…',tPlan:'Preparing a plan…',
+showAll:'Show all {n}',filesTotal:'{n} files · {s}',cont:'Continue',approve:'Approve {n}',selAll:'All',selNone:'None',planDone:'Done: {n} changes',planFail:'{n} couldn’t be done',planCancel:'Not approved',chosen:'You chose: {a}',
+aCreate:'New folder',aMove:'Move',aRename:'Rename',aQuar:'Quarantine',
+aiKey:'Claude API key',aiKeyOk:'Key saved on this PC (encrypted).',aiKeyBad:'That doesn’t look like a Claude API key (starts with sk-ant-).',aiKeyEnc:'Windows encryption isn’t available, so the key can’t be stored safely.',save:'Save',remove:'Remove',getKey:'Get a key at console.anthropic.com',
+aiModel:'Model',aiModels:['Haiku · fastest','Sonnet · balanced','Opus · smartest'],aiUsage:'Used so far: {i} input · {o} output tokens',aiPrivacy:'Only file names, sizes, dates and folders are sent. Never file contents. Files that look private are never sent.',
+dropzone:'Drop zone',dropHint:'A small circle that stays on top. Drop files on it and it moves them where they belong.',home:'Home',play:'Play',history:'History',settings:'Settings',free:'Free',used:'Used',freeOf:'GB free of {t}',inq:'in quarantine',start:'Start',resume:'Resume',cmap:'Clean map',notScanned:'not scanned',leftN:'{n} left',clean:'clean',
 what:'What should we clean?',addFolder:'Add folder',drives:'Drives',scanBtn:'Scan',readOnly:'Scanning only reads. Nothing moves until you decide.',pickOne:'Pick at least one folder',
 scanning:'Scanning',stages:['Finding files','Reading sizes','Finding duplicates','Grouping versions','Ready'],files:'files found',covered:'covered',elapsed:'elapsed',goPlay:'Start playing',
-foundCards:'{n} cards to decide · up to {s} to free',nothing:'Nothing to clean here. Nice and tidy.',
+foundCards:'{n} cards to decide · up to {s} to free',foundCards1:'1 card to decide · up to {s} to free',nothing:'Nothing to clean here. Nice and tidy.',
 keep:'Keep',bin:'Quarantine',notsure:'Not sure',move:'Move',skip:'Skip',preview:'Preview',info:'Info',undo:'Undo',needInfo:'Need info',later:'Later',waiting:'Waiting',cancel:'Cancel',
 ready:'ready to free',sug:'Suggested:',sBin:'move it to quarantine',sBatch:'quarantine them',sGroup:'keep the starred one, quarantine the rest',sMove:'move it to',
 mQ:'Moved to quarantine',mK:'Kept',mM:'Parked in Maybe',mMv:'Moved to',mR:'Restored to where it was',skipped:'{n} skipped: in use or locked',locked:'Another app is using this. Close it and try again.',lockedB:'In use',
@@ -20,16 +32,28 @@ oDups:'Each one is byte-for-byte identical to a file that stays. Checked by full
 oNewest:'{a} is the newest.',oUniq:'{a} has {n} files no other version has.',oNoUniq:'The others have nothing unique.',
 oInstaller:'Installer. Usually not needed once the program is installed.',oExtracted:'Already extracted: a folder with the same name is right next to it.',oShot:'Screenshot. It belongs in Pictures\\Screenshots.',oBig:'Big, and untouched since {d}.',oSingle:'Last changed {d}.',oFolder:'Folder · {n} files · last changed {d}.',oSynced:' Synced folder: changes here sync to your other devices.',
 nothingUniq:'nothing unique',uniqN:'{n} only here',newest:'newest',
-cats:['General','Scan','Safety','Look and feel'],lang:'Language',effects:'Effects',fxo:['Off','Subtle','Full'],sound:'Sound',labels:'Labels under icons',labo:['Auto','Always'],rmo:'Reduced motion',
+cats:['General','Scan','Safety','Look and feel','AI'],lang:'Language',effects:'Effects',fxo:['Off','Subtle','Full'],sound:'Sound',labels:'Labels under icons',labo:['Auto','Always'],rmo:'Reduced motion',
 sessionLen:'Cards per session',scanFolders:'Folders to scan',qInfo:'{n} items · {s} in quarantine',qOpen:'Open quarantine folder',qEmpty:'Delete items older than 30 days for good',qNone:'Nothing older than 30 days.',qDone:'{n} items deleted for good',
 qTitle:'Delete for good?',qMsg:'{n} items ({s}) have been in quarantine for more than 30 days.',qDetail:'This can’t be undone. Everything newer stays in quarantine.',qDel:'Delete for good',
 version:'Version',checkUpd:'Check for updates',updNone:'You have the latest version.',updAvail:'Downloading update {v}…',updProg:'Downloading update… {p}%',updReady:'Update {v} is ready.',restart:'Restart now',updErr:'Couldn’t check for updates: {m}',updDev:'Updates work in the installed app.',
 back:'Home',maybe:'Maybe',tray:'Quarantine',lvl:'Level',xpWhat:'XP counts decisions and tidy folders, never deleted gigabytes, so the game never pushes you to delete more.',unl:['Ocean accent color','Soft sound pack','Particle trails','Gold theme'],
 folders:{downloads:'Downloads',desktop:'Desktop',documents:'Documents',pictures:'Pictures',videos:'Videos'},session:'of'},
-he:{home:'בית',play:'משחק',history:'היסטוריה',settings:'הגדרות',free:'פנוי',used:'בשימוש',freeOf:'GB פנויים מתוך {t}',inq:'בהסגר',start:'להתחיל',resume:'להמשיך',cmap:'מפת ניקיון',notScanned:'לא נסרק',leftN:'נשארו {n}',clean:'נקי',
+he:{ai:'עוזר',fix:'לתקן שמות',clear:'לנקות',nHeb:'{n} שמות עבריים שבורים',nHeb1:'שם עברי שבור אחד',nCache:'מטמון של {a}',nPhotos:'{n} תמונות של אותו רגע',
+oHeb:'השמות האלה הפכו לג׳יבריש (קידוד שגוי). השמות המתוקנים מוצגים בכרטיס.',oCache:'נבנה מחדש לבד. אי אפשר לבטל את הניקוי, וזה בסדר: אין שם שום דבר שלך.',oCacheMc:'לוגים ודוחות קריסה ישנים. העולמות והשמירות שלך לא נוגעים בהם.',oCacheRun:'{a} פתוח. צריך לסגור אותו ואז לנקות.',
+oPhotos:'{a} הכי חדה.',oBlurry:'{n} מטושטשות.',oSens:'נראה כמו מסמך פרטי (ת״ז, בנק, סיסמאות…). כדאי לשמור אותם יחד ב-Documents\\Private.',
+sFix:'לתקן את השמות',sClear:'לנקות',noUndo:'אי אפשר לבטל',cleared:'נוקה',closeFirst:'צריך לסגור את {a}',
+aiHi:'מה נסדר?',aiSub:'אני רואה שמות, גדלים, תאריכים ותיקיות, אף פעם לא את התוכן של הקבצים. שום דבר לא משתנה בלי אישור שלך.',
+aiChips:['מה תופס הכי הרבה מקום?','תראה לי את כל פרויקטי הפרימייר','קבצים גדולים שלא נגעתי בהם שנתיים','תסדר לי את תיקיית ההורדות'],
+aiPh:'אפשר לשאול כל דבר על הקבצים…',aiNoKey:'צריך להוסיף מפתח API של Claude כדי להשתמש בעוזר.',aiAddKey:'להוסיף מפתח',aiNoScan:'קודם צריך לסרוק תיקיות כדי שאדע מה יש בהן.',aiNew:'שיחה חדשה',
+tSearch:'מחפש קבצים…',tSum:'בודק מה תופס מקום…',tList:'פותח את התיקייה…',tRel:'קורא את הפרויקט ומוצא קבצים קשורים…',tAsk:'שואל אותך…',tPlan:'מכין תוכנית…',
+showAll:'להציג את כל {n}',filesTotal:'{n} קבצים · {s}',cont:'להמשיך',approve:'לאשר {n}',selAll:'הכול',selNone:'כלום',planDone:'בוצע: {n} שינויים',planFail:'{n} לא הצליחו',planCancel:'לא אושר',chosen:'בחרת: {a}',
+aCreate:'תיקייה חדשה',aMove:'העברה',aRename:'שינוי שם',aQuar:'הסגר',
+aiKey:'מפתח API של Claude',aiKeyOk:'המפתח שמור במחשב (מוצפן).',aiKeyBad:'זה לא נראה כמו מפתח של Claude (מתחיל ב-sk-ant-).',aiKeyEnc:'ההצפנה של Windows לא זמינה, אז אי אפשר לשמור את המפתח בבטחה.',save:'לשמור',remove:'להסיר',getKey:'מקבלים מפתח ב-console.anthropic.com',
+aiModel:'מודל',aiModels:['Haiku · הכי מהיר','Sonnet · מאוזן','Opus · הכי חכם'],aiUsage:'שימוש עד עכשיו: {i} טוקנים נכנסים · {o} יוצאים',aiPrivacy:'נשלחים רק שמות, גדלים, תאריכים ותיקיות. אף פעם לא תוכן. קבצים שנראים פרטיים לא נשלחים בכלל.',
+dropzone:'אזור הטלה',dropHint:'עיגול קטן שנשאר מעל הכול. מטילים עליו קבצים והוא מעביר אותם למקום הנכון.',home:'בית',play:'משחק',history:'היסטוריה',settings:'הגדרות',free:'פנוי',used:'בשימוש',freeOf:'GB פנויים מתוך {t}',inq:'בהסגר',start:'להתחיל',resume:'להמשיך',cmap:'מפת ניקיון',notScanned:'לא נסרק',leftN:'נשארו {n}',clean:'נקי',
 what:'מה ננקה?',addFolder:'להוסיף תיקייה',drives:'כוננים',scanBtn:'סריקה',readOnly:'הסריקה רק קוראת. שום דבר לא זז עד שתחליט.',pickOne:'צריך לבחור לפחות תיקייה אחת',
 scanning:'סורק',stages:['מוצא קבצים','קורא גדלים','מחפש כפילויות','מקבץ גרסאות','מוכן'],files:'קבצים נמצאו',covered:'נסרקו',elapsed:'זמן',goPlay:'להתחיל לשחק',
-foundCards:'{n} כרטיסים להחלטה · עד {s} לפנות',nothing:'אין פה מה לנקות. מסודר ונקי.',
+foundCards:'{n} כרטיסים להחלטה · עד {s} לפנות',foundCards1:'כרטיס אחד להחלטה · עד {s} לפנות',nothing:'אין פה מה לנקות. מסודר ונקי.',
 keep:'להשאיר',bin:'להסגר',notsure:'לא בטוח',move:'להעביר',skip:'לדלג',preview:'תצוגה',info:'מידע',undo:'ביטול',needInfo:'צריך מידע',later:'אחר כך',waiting:'מחכה',cancel:'ביטול',
 ready:'מוכן לשחרור',sug:'הצעה:',sBin:'להעביר להסגר',sBatch:'להעביר אותם להסגר',sGroup:'להשאיר את המסומן בכוכב, השאר להסגר',sMove:'להעביר אל',
 mQ:'הועבר להסגר',mK:'נשאר',mM:'הועבר ל"אולי"',mMv:'הועבר אל',mR:'הוחזר למקומו',skipped:'{n} דולגו: בשימוש או נעולים',locked:'אפליקציה אחרת משתמשת בקובץ. צריך לסגור אותה ולנסות שוב.',lockedB:'בשימוש',
@@ -43,7 +67,7 @@ oDups:'כל אחד זהה לגמרי לקובץ שנשאר. נבדק בגיבו�
 oNewest:'{a} הכי חדש.',oUniq:'ל-{a} יש {n} קבצים שאין בשום גרסה אחרת.',oNoUniq:'לאחרים אין שום דבר ייחודי.',
 oInstaller:'קובץ התקנה. בדרך כלל לא צריך אותו אחרי ההתקנה.',oExtracted:'כבר חולץ: יש תיקייה באותו שם ממש לידו.',oShot:'צילום מסך. המקום שלו ב-Pictures\\Screenshots.',oBig:'גדול, ולא נגעו בו מאז {d}.',oSingle:'שונה לאחרונה {d}.',oFolder:'תיקייה · {n} קבצים · שונתה {d}.',oSynced:' תיקייה מסונכרנת: שינוי כאן מסתנכרן גם למכשירים האחרים.',
 nothingUniq:'אין ייחודי',uniqN:'{n} רק כאן',newest:'הכי חדש',
-cats:['כללי','סריקה','בטיחות','מראה ותחושה'],lang:'שפה',effects:'אפקטים',fxo:['כבוי','עדין','מלא'],sound:'צליל',labels:'תוויות מתחת לאייקונים',labo:['אוטומטי','תמיד'],rmo:'פחות תנועה',
+cats:['כללי','סריקה','בטיחות','מראה ותחושה','AI'],lang:'שפה',effects:'אפקטים',fxo:['כבוי','עדין','מלא'],sound:'צליל',labels:'תוויות מתחת לאייקונים',labo:['אוטומטי','תמיד'],rmo:'פחות תנועה',
 sessionLen:'כרטיסים בסשן',scanFolders:'תיקיות לסריקה',qInfo:'{n} פריטים · {s} בהסגר',qOpen:'לפתוח את תיקיית ההסגר',qEmpty:'למחוק לצמיתות פריטים מעל 30 יום',qNone:'אין פריטים מעל 30 יום.',qDone:'{n} פריטים נמחקו לצמיתות',
 qTitle:'למחוק לצמיתות?',qMsg:'{n} פריטים ({s}) נמצאים בהסגר יותר מ-30 יום.',qDetail:'אי אפשר לבטל את זה. כל מה שחדש יותר נשאר בהסגר.',qDel:'למחוק לצמיתות',
 version:'גרסה',checkUpd:'לבדוק עדכונים',updNone:'יש לך את הגרסה האחרונה.',updAvail:'מוריד עדכון {v}…',updProg:'מוריד עדכון… {p}%',updReady:'עדכון {v} מוכן.',restart:'להפעיל מחדש',updErr:'לא הצלחתי לבדוק עדכונים: {m}',updDev:'עדכונים עובדים באפליקציה המותקנת.',
@@ -54,7 +78,7 @@ const S={lang:'en',fx:1,sound:true,labels:0,rm:false,sessionSize:25,roots:[],sel
  idx:0,bytes:0,dec:0,quar:0,flow:0,last:0,scan:null,started:false};
 let ALL=[],Q=[],DEF=[],DRIVES=[],QI={n:0,size:0};
 const t=k=>T[S.lang][k]??T.en[k];const tf=(k,o)=>(o&&o.n===1&&T.en[k+'1'])?t(k+'1'):Object.entries(o).reduce((s,[a,b])=>s.split('{'+a+'}').join(b),t(k));
-const $=id=>document.getElementById(id);const rtl=()=>S.lang==='he';const dirF=()=>rtl()?-1:1;
+const $=id=>document.getElementById(id);const FD=()=>S.lang==='he'?'rtl':'ltr';const rtl=()=>S.lang==='he';const dirF=()=>rtl()?-1:1;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':b>=1e6?Math.round(b/1e6)+' MB':b>=1e3?Math.round(b/1e3)+' KB':b+' B';
 const base=p=>String(p).split(/[\\/]/).filter(Boolean).pop()||p;
@@ -62,27 +86,32 @@ const dirOf=p=>{const s=String(p);const i=Math.max(s.lastIndexOf('\\'),s.lastInd
 const extOf=n=>{const m=/\.([a-z0-9]+)$/i.exec(n||'');return m?m[1].toLowerCase():''};
 const dt=ms=>ms?new Date(ms).toLocaleDateString(S.lang==='he'?'he-IL':'en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
 const TEXT=new Set(['txt','log','md','json','csv','ini','xml','srt','cfg','yaml','yml','js','css','html','py','bat']);
-const COL={keep:'var(--ok)',bin:'var(--bad)',notsure:'var(--mute)',move:'var(--acc)'};
-const HEX={keep:'#27b46a',bin:'#ea5656',notsure:'#8a928e',move:'#4f86ff'};
+const COL={keep:'var(--ok)',bin:'var(--bad)',notsure:'var(--mute)',move:'var(--acc)',fix:'var(--acc)',clear:'var(--bad)',plan:'var(--acc)',drop:'var(--acc)'};
+const HEX={keep:'#27b46a',bin:'#ea5656',notsure:'#8a928e',move:'#4f86ff',fix:'#4f86ff',clear:'#ea5656'};
 const save=p=>window.api.setSettings(p);
 
 /* ---------- card helpers ---------- */
-const isBatch=c=>c.k==='dups'||c.k==='empty'||c.k==='partial';
-const isGroup=c=>c.k==='versions';
+const isBatch=c=>c.k==='dups'||c.k==='empty'||c.k==='partial'||c.k==='hebfix';
+const isGroup=c=>c.k==='versions'||c.k==='photos';
+const isCache=c=>c.k==='cache';
+const destLabel=c=>c.dest==='private'?'Documents\\Private':'Pictures\\Screenshots';
 const multi=c=>isBatch(c)||isGroup(c);
 const main=c=>isGroup(c)?c.items[c.win[0]??c.items.length-1]:c.items[0];
 const kept=c=>isGroup(c)?c.win:(c.kc||[]);
-function sizeOf(c){if(c.k==='file')return c.items[0].size||0;const k=kept(c);return c.items.reduce((a,x,i)=>a+(k.includes(i)?0:(x.size||0)),0)}
-function nameOf(c){if(c.k==='dups')return tf('nDups',{n:c.items.length});if(c.k==='empty')return tf('nEmpty',{n:c.items.length});if(c.k==='partial')return tf('nPartial',{n:c.items.length});return main(c).name}
-function sugOf(c){if(isBatch(c))return 'bin';if(isGroup(c))return 'bin';return c.sug||null}
+function sizeOf(c){if(c.k==='file')return c.items[0].size||0;if(c.k==='hebfix')return 0;if(isCache(c))return c.items.reduce((a,x)=>a+(x.size||0),0);const k=kept(c);return c.items.reduce((a,x,i)=>a+(k.includes(i)?0:(x.size||0)),0)}
+function nameOf(c){if(c.k==='hebfix')return tf('nHeb',{n:c.items.length});if(isCache(c))return tf('nCache',{a:c.app});if(c.k==='photos')return tf('nPhotos',{n:c.items.length});if(c.k==='dups')return tf('nDups',{n:c.items.length});if(c.k==='empty')return tf('nEmpty',{n:c.items.length});if(c.k==='partial')return tf('nPartial',{n:c.items.length});return main(c).name}
+function sugOf(c){if(c.k==='hebfix')return 'fix';if(isCache(c))return 'clear';if(isBatch(c))return 'bin';if(isGroup(c))return 'bin';return c.sug||null}
 function noteOf(c){let n='';const m=main(c);
+ if(c.k==='hebfix')return t('oHeb');if(isCache(c))return c.running?tf('oCacheRun',{a:c.running}):c.cacheId==='minecraft'?t('oCacheMc'):t('oCache');
+ if(c.k==='photos'){const w=c.items[c.win0?c.win0[0]:c.win[0]]||m;const b=c.items.filter(x=>x.blurry).length;return tf('oPhotos',{a:w.model||w.name})+(b?' '+tf('oBlurry',{n:b}):'')}
+ if(c.reason==='sensitive')return t('oSens');
  if(c.k==='dups')n=t('oDups');else if(c.k==='empty')n=t('oEmpty');else if(c.k==='partial')n=t('oPartial');
- else if(isGroup(c)){const w=c.items[c.win[0]];const u=c.items.filter(x=>x.uniq>0);n=tf('oNewest',{a:c.items.reduce((a,x)=>x.mtime>a.mtime?x:a).name});if(u.length)n+=' '+u.map(x=>tf('oUniq',{a:x.name,n:x.uniq})).join(' ');else if(w)n+=' '+t('oNoUniq')}
+ else if(c.k==='versions'){const w=c.items[c.win[0]];const u=c.items.filter(x=>x.uniq>0);n=tf('oNewest',{a:c.items.reduce((a,x)=>x.mtime>a.mtime?x:a).name});if(u.length)n+=' '+u.map(x=>tf('oUniq',{a:x.name,n:x.uniq})).join(' ');else if(w)n+=' '+t('oNoUniq')}
  else if(c.reason==='installer')n=t('oInstaller');else if(c.reason==='extracted')n=t('oExtracted');else if(c.reason==='screenshot')n=t('oShot');
  else if(c.reason==='bigold')n=tf('oBig',{d:new Date(m.mtime).getFullYear()});else if(c.reason==='folder')n=tf('oFolder',{n:m.count||0,d:dt(m.mtime)});else n=tf('oSingle',{d:dt(m.mtime)});
  if(/onedrive|dropbox|google drive|icloud/i.test(m.p))n+=t('oSynced');return n}
-function tierOf(c){return c.k==='file'&&(c.reason==='bigold'||c.reason==='single'||c.reason==='folder')?'warn':'ok'}
-function sugText(c){const s=sugOf(c);if(!s)return '';if(isGroup(c))return t('sGroup');if(isBatch(c))return t('sBatch');if(s==='move')return t('sMove')+' Pictures\\Screenshots';return t('sBin')}
+function tierOf(c){if(isCache(c))return c.tier||'ok';return c.k==='file'&&(c.reason==='bigold'||c.reason==='single'||c.reason==='folder'||c.reason==='sensitive')?'warn':'ok'}
+function sugText(c){const s=sugOf(c);if(!s)return '';if(s==='fix')return t('sFix');if(s==='clear')return t('sClear')+' · '+t('noUndo');if(isGroup(c))return t('sGroup');if(isBatch(c))return t('sBatch');if(s==='move')return t('sMove')+' '+destLabel(c);return t('sBin')}
 
 /* ---------- previews: real thumbnails and icons from Windows ---------- */
 const TH=new Map(),IC=new Map();
@@ -97,12 +126,12 @@ const thEl=(p,w,extra='')=>`<span class="ph skel" data-th="${esc(p)}" data-w="${
 const icEl=p=>`<span class="fti" data-ic="${esc(p)}"></span>`;
 
 /* ---------- rail and navigation ---------- */
-function rail(){const it=[['home','home'],['play','play'],['history','hist'],['settings','sliders']];const sc=S.scan&&!S.scan.done;
+function rail(){const it=[['home','home'],['play','play'],['ai','spark'],['history','hist'],['settings','sliders']];const sc=S.scan&&!S.scan.done;
  $('rail').innerHTML=it.map(([v,i])=>`<button class="rb${S.view===v||(v==='play'&&S.view==='scan')?' on':''}" data-v="${v}" data-tip="${t(v)}" aria-label="${t(v)}">${ic(i,22)}</button>`).join('')+`<div class="spacer"></div><div class="bgring${sc&&S.view!=='scan'?' on':''}" title="${t('scanning')}"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-dasharray="25 100.5" transform="rotate(-90 20 20)"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="1.2s" repeatCount="indefinite"/></circle></svg></div>`}
 function go(v){if(v==='play'&&!Q.length&&!(S.scan&&!S.scan.done)){v='home';openSheet()}
  if(v==='play'&&S.scan&&!S.scan.done)v='scan';
  S.view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));rail();
- if(v==='home')home();if(v==='scan')scanView();if(v==='play')playView();if(v==='history')histView();if(v==='settings')setView()}
+ if(v==='home')home();if(v==='scan')scanView();if(v==='play')playView();if(v==='history')histView();if(v==='settings')setView();if(v==='ai')renderChat()}
 $('rail').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
 
 /* ---------- home ---------- */
@@ -110,7 +139,7 @@ function rootName(p){const d=DEF.find(x=>x.p===p);return d?t('folders')[d.key]:b
 function rootState(p){const cs=ALL.filter(c=>c.root===p);if(!cs.length)return S.scanned&&S.scanned.includes(p)?'green':'';const left=cs.filter(c=>!c.decided).length;return left?'yellow':'green'}
 async function home(){const r0=(S.roots[0]||'C:\\');const drv=DRIVES.find(d=>r0.toUpperCase().startsWith(d.p.toUpperCase()))||DRIVES[0];
  const total=drv?drv.total:0,free=drv?drv.free:0,used=total-free,q=QI.size;const C=2*Math.PI*44,fu=total?used/total:0,fq=total?Math.min(q/total,fu):0;
- const tiles=S.roots.map(p=>{const st=rootState(p),left=ALL.filter(c=>c.root===p&&!c.decided).length;return `<div class="mt ${st}"><span class="dot"></span><b>${st==='green'?ic('check',18):left||'·'}</b><span dir="auto">${esc(rootName(p))}</span><span class="small mute">${st==='green'?t('clean'):st==='yellow'?tf('leftN',{n:left}):t('notScanned')}</span></div>`}).join('');
+ const tiles=S.roots.map(p=>{const st=rootState(p),left=ALL.filter(c=>c.root===p&&!c.decided).length;return `<div class="mt ${st}"><span class="dot"></span><b>${st==='green'?ic('check',18):left||'·'}</b><span dir="${FD()}">${esc(rootName(p))}</span><span class="small mute">${st==='green'?t('clean'):st==='yellow'?tf('leftN',{n:left}):t('notScanned')}</span></div>`}).join('');
  const left=Q.length&&S.idx<Q.length;
  $('home').innerHTML=`<div class="home"><div><div class="ringbox"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="50" cy="50" r="44" fill="none" stroke="var(--ink)" stroke-opacity=".82" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*(fu-fq)} ${C}" transform="rotate(-90 50 50)" style="transition:stroke-dasharray 1s var(--ease)"/>${q>0?`<circle cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.max(0,C*fq-.01)} ${C}" stroke-dashoffset="${-C*(fu-fq)}" transform="rotate(-90 50 50)"/>`:''}</svg><div class="ringtxt"><b>${(free/1e9).toFixed(1)}</b><span class="mute">${tf('freeOf',{t:fmt(total)})}</span></div></div>
  <div class="legend"><span><i style="background:var(--ink)"></i>${t('used')}</span><span><i style="background:var(--line)"></i>${t('free')}</span>${q?`<span><i style="background:var(--acc)"></i><bdi>${fmt(q)}</bdi> ${t('inq')}</span>`:''}</div></div>
@@ -123,7 +152,7 @@ async function home(){const r0=(S.roots[0]||'C:\\');const drv=DRIVES.find(d=>r0.
 function openSheet(){const roots=[...new Set([...DEF.map(d=>d.p),...S.roots])];
  if(!Object.keys(S.sel).length)DEF.forEach(d=>{if(d.key==='downloads'||d.key==='desktop')S.sel[d.p]=1});
  $('sbox').innerHTML=`<div class="row" style="justify-content:space-between"><h1 style="margin:0">${t('what')}</h1><button class="ibtn" id="sx" aria-label="Close">${ic('x',18)}</button></div>
- <div class="tiles">${roots.map(p=>`<button class="tile${S.sel[p]?' on':''}" data-s="${esc(p)}"><span class="ti">${ic('folder',20)}</span><span><b dir="auto">${esc(rootName(p))}</b><span class="small mute" dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p)}</span></span></button>`).join('')}<button class="tile addt" id="addF"><span class="ti">${ic('fmove',20)}</span><span><b>${t('addFolder')}</b></span></button></div>
+ <div class="tiles">${roots.map(p=>`<button class="tile${S.sel[p]?' on':''}" data-s="${esc(p)}"><span class="ti">${ic('folder',20)}</span><span><b dir="${FD()}">${esc(rootName(p))}</b><span class="small mute" dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p)}</span></span></button>`).join('')}<button class="tile addt" id="addF"><span class="ti">${ic('fmove',20)}</span><span><b>${t('addFolder')}</b></span></button></div>
  ${DRIVES.length?`<div class="small mute">${t('drives')}</div><div class="tiles" style="margin-top:8px">${DRIVES.map(d=>`<div class="tile" style="cursor:default"><span class="ti">${ic('drive',20)}</span><span style="flex:1"><b>${esc(d.p)}</b><span class="small mute">${fmt(d.free)} ${t('free').toLowerCase()} / ${fmt(d.total)}</span><div class="bar"><i style="width:${100-d.free/d.total*100}%"></i></div></span></div>`).join('')}</div>`:''}
  <div class="safe">${ic('shield',16)}${t('readOnly')}</div><button class="btn pri" id="sgo" style="width:100%;justify-content:center">${ic('search',18)}${t('scanBtn')}</button>`;
  $('sheet').classList.add('on');$('sx').onclick=closeSheet;
@@ -173,31 +202,37 @@ function playView(){const el=$('play');const done=S.idx>=Q.length;const maybeN=A
  bindCard();hydrate(el);fillPeek(Q[S.idx]);checkLock(Q[S.idx])}
 function doneHTML(){const left=ALL.filter(c=>!c.decided).length;return `<div class="done"><div class="big">${ic('check',56,2.6)}</div><h1>${t('doneT')}</h1><p class="mute" style="margin:0">${t('doneS')}</p><div class="stats"><span class="cc"><b>${S.dec}</b>&nbsp;<span class="mute">${t('dec')}</span></span><span class="cc">${ic('spark',16)}<b>${fmt(S.bytes)}</b>&nbsp;<span class="mute">${t('ready')}</span></span><span class="cc"><b>${S.xp}</b>&nbsp;<span class="mute">XP</span></span></div><div class="row" style="justify-content:center">${left?`<button class="btn pri" id="bNext">${ic('play',18,0).replace('fill="none"','fill="currentColor"')}${t('nextS')} <span style="opacity:.75">· ${tf('leftAll',{n:left})}</span></button>`:''}<button class="btn${left?'':' pri'}" id="bHome">${ic('home',18)}${t('back')}</button></div></div>`}
 function visHTML(c){
+ if(c.k==='hebfix')return `<div class="vlist">${c.items.slice(0,6).map(x=>`<div class="vrow" style="cursor:default"><span class="fi" data-ic="${esc(x.p)}"></span><span style="min-width:0"><b dir="${FD()}">${esc(x.newName)}</b><span class="delta" dir="ltr" style="text-decoration:line-through">${esc(x.name)}</span></span><span></span></div>`).join('')}${c.items.length>6?`<div class="small mute" style="padding:0 6px">+${c.items.length-6}</div>`:''}</div>`;
+ if(isCache(c))return `<div class="vlist">${c.items.map(x=>`<div class="vrow" style="cursor:default"><span class="fi">${ic('layers',20)}</span><span style="min-width:0"><b dir="ltr">${esc(x.name)}</b><span class="delta">${tf('filesN',{n:x.count||0})}</span></span><span class="r">${fmt(x.size)}</span></div>`).join('')}</div>`;
  if(isBatch(c)){const show=c.items.slice(0,c.items.length>6?5:6);return `<div class="mosaic">${show.map(x=>`<div>${x.isDir?`<span class="ph" data-th="${esc(x.p)}" data-w="200" data-icononly="1"></span>`:thEl(x.p,220)}</div>`).join('')}${c.items.length>6?`<div class="more">+${c.items.length-5}</div>`:''}</div>`}
- if(isGroup(c))return `<div class="vlist">${c.items.map((v,i)=>`<div class="vrow${c.win.includes(i)?' win':''}" data-w="${i}"><span class="fi" data-ic="${esc(v.p)}"></span><span><b dir="auto">${esc(v.name)}</b><span class="delta">${v.isDir?tf('filesN',{n:v.count})+' · ':''}${v.uniq>0?tf('uniqN',{n:v.uniq}):v.isDir?t('nothingUniq'):''}</span></span><span class="r">${dt(v.mtime)}<br>${fmt(v.size)}</span><span class="st">${ic('star',13,2.4)}</span></div>`).join('')}</div>`;
+ if(c.k==='photos')return `<div class="grid4">${c.items.slice(0,4).map((x,i)=>`<div class="thumb${c.win.includes(i)?' win':''}" data-w="${i}">${thEl(x.p,360)}<span class="cap">${esc(x.model||x.name)}${x.blurry?' · '+(S.lang==='he'?'מטושטשת':'blurry'):''}</span><span class="st">${ic('star',13,2.4)}</span></div>`).join('')}</div>`;
+ if(isGroup(c))return `<div class="vlist">${c.items.map((v,i)=>`<div class="vrow${c.win.includes(i)?' win':''}" data-w="${i}"><span class="fi" data-ic="${esc(v.p)}"></span><span><b dir="${FD()}">${esc(v.name)}</b><span class="delta">${v.isDir?tf('filesN',{n:v.count})+' · ':''}${v.uniq>0?tf('uniqN',{n:v.uniq}):v.isDir?t('nothingUniq'):''}</span></span><span class="r">${dt(v.mtime)}<br>${fmt(v.size)}</span><span class="st">${ic('star',13,2.4)}</span></div>`).join('')}</div>`;
  const m=c.items[0];return `<div class="bigprev">${thEl(m.p,480,'data-fit="1"')}</div>`}
 function cardHTML(c){const m=main(c);const s=sugOf(c);
- return `<div class="card t-${tierOf(c)} enter" id="card">${multi(c)?`<span class="badge">${c.items.length} ${isGroup(c)?(S.lang==='he'?'גרסאות':'versions'):(S.lang==='he'?'פריטים':'items')}</span>`:''}
+ return `<div class="card t-${tierOf(c)} enter" id="card">${multi(c)&&c.k!=='photos'?`<span class="badge">${c.items.length} ${c.k==='versions'?(S.lang==='he'?'גרסאות':'versions'):(S.lang==='he'?'פריטים':'items')}</span>`:''}${isCache(c)&&c.running?`<span class="badge warn">${ic('plug',14)}${tf('closeFirst',{a:c.running})}</span>`:''}
  <div class="ctools">${multi(c)?`<button data-x="cmp" aria-label="${t('compare')}" title="${t('compare')} (C)">${ic('grid',18)}</button>`:''}<button data-x="info" aria-label="${t('info')}" title="${t('info')} (I)">${ic('info',18)}</button><button data-x="prev" class="${S.peek?'on':''}" aria-label="${t('preview')}" title="${t('preview')} (Space)">${ic('eye',18)}</button></div>
- <div class="cvis">${visHTML(c)}</div><div class="cbody"><div class="crow"><span class="crowl">${isBatch(c)?'':icEl(m.p)}<span class="cname" dir="auto">${esc(nameOf(c))}</span></span><span class="csize" id="csz">${fmt(sizeOf(c))}</span></div>
+ <div class="cvis">${visHTML(c)}</div><div class="cbody"><div class="crow"><span class="crowl">${isBatch(c)||isCache(c)?'':icEl(m.p)}<span class="cname" dir="${FD()}">${esc(nameOf(c))}</span></span><span class="csize" id="csz">${fmt(sizeOf(c))}</span></div>
  <div class="cnote">${ic(tierOf(c)==='warn'?'info':'shield',15)}<span>${esc(noteOf(c))}</span></div>${s?`<div class="csug">${ic('spark',14)}${t('sug')} ${esc(sugText(c))}</div>`:''}
- <div class="cfoot"><span class="small mute" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dirOf(m.p))}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${isBatch(c)?'':`<button class="ibtn" data-x="open" title="${t('open')} (O)" aria-label="${t('open')}">${ic('ext',17)}</button>`}<button class="ibtn" data-x="show" title="${t('showIn')} (E)" aria-label="${t('showIn')}">${ic('folder',17)}</button></span></div></div>
+ <div class="cfoot"><span class="small mute" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dirOf(m.p))}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${isBatch(c)||isCache(c)?'':`<button class="ibtn" data-x="open" title="${t('open')} (O)" aria-label="${t('open')}">${ic('ext',17)}</button>`}<button class="ibtn" data-x="show" title="${t('showIn')} (E)" aria-label="${t('showIn')}">${ic('folder',17)}</button></span></div></div>
  <div class="hint k">${ic('check',34,2.6)}</div><div class="hint b">${ic('tray',32,2.2)}</div><div class="hint d">${ic('help',32,2.2)}</div></div>`}
-function actsHTML(c){const s=sugOf(c);const B=(a,icn,sm)=>{const lab=a==='keep'&&isBatch(c)?t('skip'):t(a);return `<button class="ab${sm?' sm':''}${s===a?' sug':''}" data-a="${a}" style="--c:${COL[a]}" aria-label="${lab}"><span class="o">${ic(icn,sm?22:26,2.2)}</span><span class="lb">${lab}</span></button>`};
+function actsHTML(c){const s=sugOf(c);const B=(a,icn,sm)=>{const lab=a==='keep'&&(isBatch(c)||isCache(c))?t('skip'):t(a);return `<button class="ab${sm?' sm':''}${s===a?' sug':''}" data-a="${a}" style="--c:${COL[a]}" aria-label="${lab}"><span class="o">${ic(icn,sm?22:26,2.2)}</span><span class="lb">${lab}</span></button>`};
+ if(c.k==='hebfix')return B('fix','text')+B('keep','check');if(isCache(c))return B('clear','tray')+B('keep','check');
  return B('bin','tray')+B('notsure','help',1)+(c.dest?B('move','fmove',1):'')+B('keep','check')}
 
 /* ---------- preview panel ---------- */
-function peekHTML(c){const m=main(c);return `<aside class="peek${S.peek?' on':''}" id="peek"><div class="pk"><div class="pkh"><span class="appc">${isBatch(c)?`<i>${ic('copy',15)}</i>`:icEl(m.p)}<span style="overflow:hidden;text-overflow:ellipsis" dir="auto">${esc(isBatch(c)?nameOf(c):m.name)}</span></span><button class="ibtn" id="pkx" aria-label="Close">${ic('x',16)}</button></div><div class="pkv" id="pkv"></div><div class="pkm" id="pkm"></div><div class="pkf">${isBatch(c)?'':`<button class="btn pri" data-x="open">${ic('ext',16)}${t('open')}</button>`}<button class="btn" data-x="show">${ic('folder',16)}${t('showIn')}</button></div></div></aside>`}
+function peekHTML(c){const m=main(c);return `<aside class="peek${S.peek?' on':''}" id="peek"><div class="pk"><div class="pkh"><span class="appc">${isBatch(c)||isCache(c)?`<i>${ic(isCache(c)?'layers':'copy',15)}</i>`:icEl(m.p)}<span style="overflow:hidden;text-overflow:ellipsis" dir="${FD()}">${esc(isBatch(c)?nameOf(c):m.name)}</span></span><button class="ibtn" id="pkx" aria-label="Close">${ic('x',16)}</button></div><div class="pkv" id="pkv"></div><div class="pkm" id="pkm"></div><div class="pkf">${isBatch(c)||isCache(c)?'':`<button class="btn pri" data-x="open">${ic('ext',16)}${t('open')}</button>`}<button class="btn" data-x="show">${ic('folder',16)}${t('showIn')}</button></div></div></aside>`}
 async function fillPeek(c){const v=$('pkv'),mm=$('pkm');if(!v||!c)return;const m=main(c);
  const meta=[[t('where'),`<span dir="ltr">${esc(dirOf(m.p))}</span>`],[t('size'),fmt(isBatch(c)?sizeOf(c):m.size||0)],[t('modified'),dt(m.mtime)],[t('type'),m.isDir?t('folder'):(extOf(m.name).toUpperCase()||'—')]];
  mm.innerHTML=meta.map(([a,b])=>`<p><span>${a}</span><span>${b}</span></p>`).join('');
  if(!S.peek)return;
- if(isBatch(c)){v.innerHTML=`<div class="rows">${c.items.slice(0,200).map((x,i)=>`<div class="rw"><span class="th">${x.isDir?`<span data-ic="${esc(x.p)}"></span>`:thEl(x.p,90)}</span><span><b dir="auto">${esc(x.name)}</b><small dir="ltr">${x.keeper?esc(t('sameAs')+' '+x.keeper):esc(dirOf(x.p))}</small></span><span class="small mute">${fmt(x.size)}</span></div>`).join('')}</div>`;hydrate(v);return}
- if(m.isDir){v.innerHTML='<div class="rows"></div>';const list=await window.api.list(m.p);if(!v.isConnected)return;v.firstChild.innerHTML=list.map(x=>`<div class="rw"><span class="th"><span data-ic="${esc(x.p)}"></span></span><span><b dir="auto">${esc(x.name)}</b></span><span class="small mute">${x.isDir?'':fmt(x.size)}</span></div>`).join('');hydrate(v);return}
+ if(isCache(c)){v.innerHTML=`<div class="rows">${c.items.map(x=>`<div class="rw"><span class="th">${ic('layers',22)}</span><span><b dir="ltr">${esc(x.name)}</b><small dir="ltr">${esc(x.p)}</small></span><span class="small mute">${fmt(x.size)}</span></div>`).join('')}</div>`;return}
+ if(c.k==='hebfix'){v.innerHTML=`<div class="rows">${c.items.map(x=>`<div class="rw"><span class="th"><span data-ic="${esc(x.p)}"></span></span><span><b dir="${FD()}">${esc(x.newName)}</b><small dir="ltr">${esc(x.name)}</small></span><span></span></div>`).join('')}</div>`;hydrate(v);return}
+ if(isBatch(c)){v.innerHTML=`<div class="rows">${c.items.slice(0,200).map((x,i)=>`<div class="rw"><span class="th">${x.isDir?`<span data-ic="${esc(x.p)}"></span>`:thEl(x.p,90)}</span><span><b dir="${FD()}">${esc(x.name)}</b><small dir="ltr">${x.keeper?esc(t('sameAs')+' '+x.keeper):esc(dirOf(x.p))}</small></span><span class="small mute">${fmt(x.size)}</span></div>`).join('')}</div>`;hydrate(v);return}
+ if(m.isDir){v.innerHTML='<div class="rows"></div>';const list=await window.api.list(m.p);if(!v.isConnected)return;v.firstChild.innerHTML=list.map(x=>`<div class="rw"><span class="th"><span data-ic="${esc(x.p)}"></span></span><span><b dir="${FD()}">${esc(x.name)}</b></span><span class="small mute">${x.isDir?'':fmt(x.size)}</span></div>`).join('');hydrate(v);return}
  if(TEXT.has(extOf(m.name))){const tx=await window.api.text(m.p);if(!v.isConnected)return;v.innerHTML=`<div class="logv">${esc(tx||'')}</div>`;return}
  v.innerHTML=`<div class="bigprev" style="padding:10px">${thEl(m.p,800,'data-fit="1"')}</div>`;hydrate(v)}
 function togglePeek(){S.peek=!S.peek;const p=$('peek');if(p)p.classList.toggle('on',S.peek);document.querySelectorAll('[data-x=prev]').forEach(e=>e.classList.toggle('on',S.peek));if(S.peek)fillPeek(Q[S.idx]);sfx(S.peek?560:480,.05)}
-async function checkLock(c){if(!c||c.k!=='file'||c.items[0].isDir)return;const l=await window.api.inUse(c.items[0].p);if(!l||Q[S.idx]!==c)return;c.locked=true;
+async function checkLock(c){if(c&&isCache(c)&&c.running){c.locked=true;return}if(!c||c.k!=='file'||c.items[0].isDir)return;const l=await window.api.inUse(c.items[0].p);if(!l||Q[S.idx]!==c)return;c.locked=true;
  const card=$('card');if(card&&!card.querySelector('.badge.warn'))card.insertAdjacentHTML('afterbegin',`<span class="badge warn">${ic('plug',14)}${t('lockedB')}</span>`)}
 
 /* ---------- open, show, away ---------- */
@@ -223,15 +258,18 @@ function bindCard(){const card=$('card'),c=Q[S.idx];if(!card)return;card._tx=0;c
 function hint(card,s,v){const h=card.querySelector('.hint'+s);if(h){h.style.opacity=v;h.style.transform=`scale(${.7+v*.3})`}}
 function spring(card){card._tx=0;card._ty=0;card.style.transform=''}
 function act(a){if(busy||S.idx>=Q.length)return;const c=Q[S.idx];const card=$('card');
- if((a==='bin'||a==='move')&&c.locked){spring(card);card.classList.add('shake');toast(t('locked'));sfx(180,.12,'square');return}
- if(a==='move'&&!c.dest)return;
+ if((a==='bin'||a==='move'||a==='clear')&&c.locked){spring(card);card.classList.add('shake');toast(isCache(c)?tf('oCacheRun',{a:c.running}):t('locked'));sfx(180,.12,'square');return}
+ if(a==='move'&&!c.dest)return;if(a==='fix'&&c.k!=='hebfix')return;if(a==='clear'&&!isCache(c))return;
  if(a==='bin'&&isGroup(c)&&c.win.length===c.items.length){a='keep'}
  if(a==='notsure'){$('play').classList.add('asking');$('acts').classList.remove('nolabels');sfx(440,.05);return}
  commit(a)}
-function pathsFor(c,a){if(a==='keep'||a==='notsure')return [];if(c.k==='file')return [c.items[0].p];const k=kept(c);return c.items.filter((_,i)=>!k.includes(i)).map(x=>x.p)}
+function pathsFor(c,a){if(a==='keep'||a==='notsure'||a==='clear')return [];if(a==='fix'){const k=kept(c);return c.items.filter((_,i)=>!k.includes(i)).map(x=>x.p)}if(c.k==='file')return [c.items[0].p];const k=kept(c);return c.items.filter((_,i)=>!k.includes(i)).map(x=>x.p)}
 async function commit(a){const c=Q[S.idx];const card=$('card');busy=true;const grp=isGroup(c)&&a==='bin';
  const paths=pathsFor(c,a);
- const fsP=paths.length?window.api.apply({action:a==='move'?'move':'quarantine',paths,dest:c.dest}):Promise.resolve({done:[],skipped:[]});
+ let fsP;
+ if(a==='fix'){const k=kept(c);fsP=window.api.rename(c.items.filter((_,i)=>!k.includes(i)).map(x=>({p:x.p,newName:x.newName})))}
+ else if(a==='clear')fsP=window.api.cacheClear(c.cacheId).then(r=>r.running?{done:[],skipped:[{p:'',reason:'running'}],running:r.running}:{done:[],skipped:[],freed:r.freed,cleared:true});
+ else fsP=paths.length?window.api.apply({action:a==='move'?'move':'quarantine',paths,dest:c.dest}):Promise.resolve({done:[],skipped:[]});
  const xp=isGroup(c)?25:isBatch(c)?15:10;
  const now=Date.now();S.flow=now-S.last<6000?Math.min(8,S.flow+1):1;S.last=now;$('stage').style.setProperty('--flow',S.flow/8);
  const target=a==='bin'?$('trayB'):a==='notsure'?$('maybeB'):null;
@@ -240,33 +278,34 @@ async function commit(a){const c=Q[S.idx];const card=$('card');busy=true;const g
  await new Promise(r=>setTimeout(r,grp?330:0));
  const r=card.getBoundingClientRect();let tf;
  if(target&&!grp){const g=target.getBoundingClientRect();tf=`translate(${card._tx+(g.left+g.width/2)-(r.left+r.width/2)}px,${card._ty+(g.top+g.height/2)-(r.top+r.height/2)}px) scale(.06) rotate(${dirF()*-14}deg)`}
- else if(a==='move')tf=`translate(${card._tx}px,${card._ty-innerHeight*.7}px) scale(.5) rotate(${dirF()*8}deg)`;
+ else if(a==='move'||a==='fix'||a==='clear')tf=`translate(${card._tx}px,${card._ty-innerHeight*.7}px) scale(.5) rotate(${dirF()*8}deg)`;
  else tf=`translate(${dirF()*innerWidth*.75}px,${card._ty-30}px) rotate(${dirF()*22}deg)`;
- card.style.transition='transform .5s var(--fly),opacity .5s';card.style.transform=tf;card.style.opacity=a==='keep'||grp||a==='move'?'0':'.3';
+ card.style.transition='transform .5s var(--fly),opacity .5s';card.style.transform=tf;card.style.opacity=a==='keep'||grp||a==='move'||a==='fix'||a==='clear'?'0':'.3';
  const [res]=await Promise.all([fsP,new Promise(r=>setTimeout(r,a==='keep'?260:470))]);
  const doneN=res.done.length,skipN=res.skipped.length;
+ if(res.running){busy=false;c.locked=true;c.running=res.running;playView();toast(tf('oCacheRun',{a:res.running}));sfx(180,.12,'square');return}
  if(paths.length&&!doneN){busy=false;playView();toast(tf2('skipped',{n:skipN}));sfx(180,.12,'square');return}
- const bytes=res.done.reduce((s,x)=>s+(x.size||0),0);
+ const bytes=res.cleared?(res.freed||0):res.done.reduce((s,x)=>s+(x.size||0),0);
  if(target){const g=target.getBoundingClientRect();burst(g.left+g.width/2,g.top+g.height/2,HEX[a],a==='notsure'?10:18);target.classList.remove('bump');void target.offsetWidth;target.classList.add('bump')}else burst(r.left+r.width/2,r.top+r.height/2,HEX[a],22);
- const ob=S.bytes,ox=S.xp;if(a==='bin')S.bytes+=bytes;S.xp+=xp;S.dec++;if(a==='bin')S.quar+=doneN;
+ const ob=S.bytes,ox=S.xp;if(a==='bin'||a==='clear')S.bytes+=bytes;S.xp+=xp;S.dec++;if(a==='bin')S.quar+=doneN;
  c.decided=a==='notsure'?'maybe':a;
- const h={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),a,label:nameOf(c),p:main(c).p,bytes,xp,done:res.done,cid:c.id,undone:false};
+ const h={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),a,label:nameOf(c),p:main(c).p,bytes,xp,done:res.done,cid:c.id,undone:false,noUndo:a==='clear'};
  S.hist.push(h);if(S.hist.length>400)S.hist=S.hist.slice(-400);save({hist:S.hist,xp:S.xp});
  const lvUp=Math.floor(S.xp/100)>Math.floor(ox/100);S.idx++;busy=false;
- let msg=a==='bin'?t('mQ')+' · '+fmt(bytes):a==='keep'?t('mK'):a==='notsure'?t('mM'):t('mMv')+' Pictures\\Screenshots';if(skipN)msg+=' · '+tf2('skipped',{n:skipN});
- playView();roll($('cb'),ob,S.bytes,fmt);roll($('cx'),ox,S.xp,v=>Math.round(v));toast(msg,{undo:h.id});
+ let msg=a==='bin'?t('mQ')+' · '+fmt(bytes):a==='keep'?t('mK'):a==='notsure'?t('mM'):a==='fix'?t('fix')+' · '+doneN:a==='clear'?t('cleared')+' · '+fmt(bytes):t('mMv')+' '+destLabel(c);if(skipN)msg+=' · '+tf2('skipped',{n:skipN});
+ playView();roll($('cb'),ob,S.bytes,fmt);roll($('cx'),ox,S.xp,v=>Math.round(v));toast(msg,a==='clear'?{}:{undo:h.id});
  if(S.idx>=Q.length){sfx(523,.12);setTimeout(()=>sfx(659,.12),110);setTimeout(()=>sfx(784,.25),220)}else if(lvUp)confetti(50);
  window.api.qInfo().then(q=>QI=q)}
 const tf2=tf;
-async function undoEntry(h){if(!h||h.undone)return;h.undone=true;
+async function undoEntry(h){if(!h||h.undone||h.noUndo)return;h.undone=true;
  if(h.done&&h.done.length)await window.api.undo(h.done);
- S.xp=Math.max(0,S.xp-(h.xp||0));if(h.a==='bin'){S.bytes=Math.max(0,S.bytes-(h.bytes||0));S.quar=Math.max(0,S.quar-(h.done||[]).length)}S.dec=Math.max(0,S.dec-1);
+ S.xp=Math.max(0,S.xp-(h.xp||0));if(h.a==='plan'){const it=CHAT.find(x=>x.hid===h.id);if(it){it.undone=true;if(S.view==='ai')renderChat()}}if(h.a==='bin'){S.bytes=Math.max(0,S.bytes-(h.bytes||0));S.quar=Math.max(0,S.quar-(h.done||[]).length)}S.dec=Math.max(0,S.dec-1);
  save({hist:S.hist,xp:S.xp});toast(t('mR'));sfx(500,.08);QI=await window.api.qInfo();
  const c=ALL.find(x=>x.id===h.cid);
  if(c&&main(c).p===h.p){c.decided=null;c.locked=false;const pos=Q.indexOf(c);if(pos>=0){Q.splice(pos,1);if(pos<S.idx)S.idx--}Q.splice(S.idx,0,c);
   if(S.view==='play'){playView();const card=$('card');if(card){card.classList.remove('enter');card.style.transition='none';card.style.transform='scale(.06)';card.style.opacity='0';void card.offsetWidth;card.style.transition='transform .5s var(--ease),opacity .4s';card.style.transform='';card.style.opacity='1'}}}
  if(S.view==='history')histView();else if(S.view==='home')home()}
-function undoLast(){const h=[...S.hist].reverse().find(x=>!x.undone);if(h&&!busy)undoEntry(h)}
+function undoLast(){const h=[...S.hist].reverse().find(x=>!x.undone&&!x.noUndo);if(h&&!busy)undoEntry(h)}
 function roll(el,a,b,f){if(!el||a===b)return;const t0=performance.now(),d=600;const step=n=>{const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);el.textContent=f(a+(b-a)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 document.addEventListener('click',e=>{const p=$('pop');if(p&&p.classList.contains('on')&&!e.target.closest('#pop'))p.classList.remove('on')});
 
@@ -275,13 +314,13 @@ let CM=null;
 function openCmp(){const c=Q[S.idx];if(!c||!multi(c))return;const keep=c.items.map((_,i)=>kept(c).includes(i));CM={c,keep,i:0};$('cmp').classList.add('on');renderCmp(true);sfx(560,.06)}
 function closeCmp(){$('cmp').classList.remove('on');CM=null}
 function renderCmp(anim){const {c,keep,i}=CM;const it=c.items;const kN=keep.filter(Boolean).length;const qB=it.reduce((a,x,j)=>a+(keep[j]?0:(x.size||0)),0);const x=it[i];
- $('cmph').innerHTML=`<b dir="auto">${esc(nameOf(c))}</b><button class="qa" data-q="all" style="--c:var(--ok)">${ic('check',16)}${t('keepAll')}</button><button class="qa" data-q="none" style="--c:var(--bad)">${ic('tray',16)}${t('quarAll')}</button>${isGroup(c)?`<button class="qa" data-q="best" style="--c:var(--acc)">${ic('star',16)}${t('keepBest')}</button>`:''}<span class="grow"></span><span class="small mute">${kN} ${t('keeping')} · ${it.length-kN} ${t('toQ')} · ${fmt(qB)}</span><button class="btn pri" id="cmpa" style="height:44px">${ic('check',18)}${t('apply')}</button><button class="ibtn" id="cmpx" aria-label="Close">${ic('x',18)}</button>`;
+ $('cmph').innerHTML=`<b dir="${FD()}">${esc(nameOf(c))}</b><button class="qa" data-q="all" style="--c:var(--ok)">${ic('check',16)}${t('keepAll')}</button><button class="qa" data-q="none" style="--c:var(--bad)">${ic('tray',16)}${t('quarAll')}</button>${isGroup(c)?`<button class="qa" data-q="best" style="--c:var(--acc)">${ic('star',16)}${t('keepBest')}</button>`:''}<span class="grow"></span><span class="small mute">${kN} ${t('keeping')} · ${it.length-kN} ${t('toQ')} · ${fmt(qB)}</span><button class="btn pri" id="cmpa" style="height:44px">${ic('check',18)}${t('apply')}</button><button class="ibtn" id="cmpx" aria-label="Close">${ic('x',18)}</button>`;
  const big=$('cmpbig');big.className='cmpbig '+(keep[i]?'k':'q')+(anim?' anim':'');
- if(x.isDir){big.innerHTML='<div class="rows" style="align-self:start;max-height:100%;overflow:auto"></div>';window.api.list(x.p).then(l=>{if(!CM||CM.i!==i)return;big.firstChild.innerHTML=l.map(y=>`<div class="rw"><span class="th"><span data-ic="${esc(y.p)}"></span></span><span><b dir="auto">${esc(y.name)}</b></span><span class="small mute">${y.isDir?'':fmt(y.size)}</span></div>`).join('');hydrate(big)})}
+ if(x.isDir){big.innerHTML='<div class="rows" style="align-self:start;max-height:100%;overflow:auto"></div>';window.api.list(x.p).then(l=>{if(!CM||CM.i!==i)return;big.firstChild.innerHTML=l.map(y=>`<div class="rw"><span class="th"><span data-ic="${esc(y.p)}"></span></span><span><b dir="${FD()}">${esc(y.name)}</b></span><span class="small mute">${y.isDir?'':fmt(y.size)}</span></div>`).join('');hydrate(big)})}
  else{big.innerHTML=`<div class="bigprev">${thEl(x.p,1000,'data-fit="1"')}</div>`;hydrate(big)}
- const sub=x.keeper?t('sameAs')+' '+x.keeper:[dt(x.mtime),x.isDir?tf('filesN',{n:x.count||0}):'',fmt(x.size||0),x.uniq>0?tf('uniqN',{n:x.uniq}):''].filter(Boolean).join(' · ');
- $('cmpi').innerHTML=`<span class="nm"><b dir="auto">${esc(x.name)}</b><span dir="auto">${esc(sub)} · ${i+1}/${it.length}</span></span><span class="kq"><button data-s="o" title="${t('open')}">${ic('ext',18)}</button><button data-s="e" title="${t('showIn')}">${ic('folder',18)}</button><button data-s="k" class="${keep[i]?'on':''}">${ic('check',18)}${t('keep')} <kbd>K</kbd></button><button data-s="q" class="${keep[i]?'':'on'}">${ic('tray',18)}${t('bin')} <kbd>Q</kbd></button></span>`;
- $('strip').innerHTML=it.slice(0,300).map((y,j)=>`<button class="sti${j===i?' on':''}${keep[j]?'':' q'}" data-j="${j}">${y.isDir?`<span data-ic="${esc(y.p)}"></span>`:thEl(y.p,200)}<span class="nmx" dir="auto">${esc(y.name)}</span><span class="sb" id="sb${j}">${ic(keep[j]?'check':'tray',12,2.6)}</span></button>`).join('');
+ const sub=x.newName?'→ '+x.newName:x.model?[x.model,x.w&&x.h?x.w+'×'+x.h:'',fmt(x.size||0),x.blurry?(S.lang==='he'?'מטושטשת':'blurry'):''].filter(Boolean).join(' · '):x.keeper?t('sameAs')+' '+x.keeper:[dt(x.mtime),x.isDir?tf('filesN',{n:x.count||0}):'',fmt(x.size||0),x.uniq>0?tf('uniqN',{n:x.uniq}):''].filter(Boolean).join(' · ');
+ $('cmpi').innerHTML=`<span class="nm"><b dir="${FD()}">${esc(x.name)}</b><span dir="auto">${esc(sub)} · ${i+1}/${it.length}</span></span><span class="kq"><button data-s="o" title="${t('open')}">${ic('ext',18)}</button><button data-s="e" title="${t('showIn')}">${ic('folder',18)}</button><button data-s="k" class="${keep[i]?'on':''}">${ic('check',18)}${t('keep')} <kbd>K</kbd></button><button data-s="q" class="${keep[i]?'':'on'}">${ic('tray',18)}${t('bin')} <kbd>Q</kbd></button></span>`;
+ $('strip').innerHTML=it.slice(0,300).map((y,j)=>`<button class="sti${j===i?' on':''}${keep[j]?'':' q'}" data-j="${j}">${y.isDir?`<span data-ic="${esc(y.p)}"></span>`:thEl(y.p,200)}<span class="nmx" dir="${FD()}">${esc(y.name)}</span><span class="sb" id="sb${j}">${ic(keep[j]?'check':'tray',12,2.6)}</span></button>`).join('');
  hydrate($('strip'));
  $('cmpp').innerHTML=ic(rtl()?'cr':'cl',22);$('cmpn').innerHTML=ic(rtl()?'cl':'cr',22);
  $('cmph').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{CM.keep=CM.keep.map((_,j)=>b.dataset.q==='all'?true:b.dataset.q==='none'?false:c.win0.includes(j));sfx(b.dataset.q==='none'?330:620,.08);renderCmp()});
@@ -292,36 +331,100 @@ function renderCmp(anim){const {c,keep,i}=CM;const it=c.items;const kN=keep.filt
 function setCmp(k){if(CM.keep[CM.i]===k)return;CM.keep[CM.i]=k;sfx(k?620:330,.06);renderCmp();const b=$('sb'+CM.i);if(b)b.classList.add('pop')}
 function navCmp(d){const n=CM.c.items.length;CM.i=(CM.i+d+n)%n;renderCmp(true)}
 function applyCmp(){const {c,keep}=CM;const k=keep.map((v,j)=>v?j:-1).filter(j=>j>=0);if(isGroup(c))c.win=k;else c.kc=k;closeCmp();
- if(k.length===c.items.length){playView();commit('keep');return}playView();commit('bin')}
+ if(k.length===c.items.length){playView();commit('keep');return}playView();commit(c.k==='hebfix'?'fix':'bin')}
 $('cmpp').onclick=()=>navCmp(rtl()?1:-1);$('cmpn').onclick=()=>navCmp(rtl()?-1:1);
 
 /* ---------- history ---------- */
-const AI={keep:'check',bin:'tray',notsure:'help',move:'fmove'};
+const AI={keep:'check',bin:'tray',notsure:'help',move:'fmove',fix:'text',clear:'tray',plan:'spark',drop:'fmove'};
 function histView(){const h=[...S.hist].reverse();
- $('history').innerHTML=`<div class="wrap"><h1>${t('history')}</h1>${h.length?`<div class="hl">${h.map(x=>{const m=Math.floor((Date.now()-x.t)/60000);const when=x.undone?t('undone'):m<1?t('now'):m<60?m+' '+t('min'):m<1440?Math.floor(m/60)+' '+t('hr'):dt(x.t);const canUndo=!x.undone;
-  return `<div class="hi${x.undone?' undone':''}"><span class="ic" style="--c:${COL[x.a]}">${ic(AI[x.a],18)}</span><span class="nm"><bdi>${esc(x.label)}</bdi><br><span class="small mute">${t(x.a)}${x.bytes?' · '+fmt(x.bytes):''}${x.done&&x.done.length>1?' · '+x.done.length:''}</span></span><span class="small mute">${when}</span>${canUndo?`<button class="ibtn" data-h="${x.id}" aria-label="${t('undo')}" title="${t('undo')}">${ic('undo',18)}</button>`:'<span></span>'}</div>`}).join('')}</div>`:`<div class="empty">${ic('hist',40,1.6)}<span>${t('empty')}</span></div>`}</div>`;
+ $('history').innerHTML=`<div class="wrap"><h1>${t('history')}</h1>${h.length?`<div class="hl">${h.map(x=>{const m=Math.floor((Date.now()-x.t)/60000);const when=x.undone?t('undone'):m<1?t('now'):m<60?m+' '+t('min'):m<1440?Math.floor(m/60)+' '+t('hr'):dt(x.t);const canUndo=!x.undone&&!x.noUndo;
+  return `<div class="hi${x.undone?' undone':''}"><span class="ic" style="--c:${COL[x.a]}">${ic(AI[x.a],18)}</span><span class="nm"><bdi>${esc(x.label)}</bdi><br><span class="small mute">${x.a==='plan'?t('ai'):x.a==='drop'?t('dropzone'):t(x.a)}${x.bytes?' · '+fmt(x.bytes):''}${x.done&&x.done.length>1?' · '+x.done.length:''}</span></span><span class="small mute">${when}</span>${canUndo?`<button class="ibtn" data-h="${x.id}" aria-label="${t('undo')}" title="${t('undo')}">${ic('undo',18)}</button>`:'<span></span>'}</div>`}).join('')}</div>`:`<div class="empty">${ic('hist',40,1.6)}<span>${t('empty')}</span></div>`}</div>`;
  $('history').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>undoEntry(S.hist.find(x=>x.id===b.dataset.h)))}
 
 /* ---------- settings ---------- */
-const CATI=['globe','search','shield','palette'];let UPD='';
+const CATI=['globe','search','shield','palette','spark'];let UPD='';
 async function setView(){const seg=(id,opts,val)=>`<div class="seg" data-k="${id}">${opts.map((o,i)=>`<button class="${val===i?'on':''}" data-i="${i}">${o}</button>`).join('')}</div>`;
- const ver=await window.api.version();QI=await window.api.qInfo();
- const pages={0:`<div class="opt"><span>${t('lang')}</span>${seg('lang',['English','עברית'],S.lang==='he'?1:0)}</div><div class="opt"><span>${t('version')} ${esc(ver)}</span><div class="upd"><button class="btn" id="updB">${ic('undo',16)}${t('checkUpd')}</button><span class="small mute" id="updS">${esc(UPD)}</span></div></div>`,
- 1:`<div class="opt"><span>${t('scanFolders')}</span>${S.roots.length?S.roots.map(p=>`<div class="tile" style="cursor:default"><span class="ti">${ic('folder',18)}</span><span style="min-width:0"><b dir="auto">${esc(rootName(p))}</b><span class="small mute" dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p)}</span></span><button class="x" data-rm="${esc(p)}" aria-label="Remove">${ic('x',15)}</button></div>`).join(''):''}<button class="btn" id="addR">${ic('fmove',16)}${t('addFolder')}</button></div><div class="opt"><span>${t('sessionLen')}</span>${seg('sessionSize',['10','25','50'],[10,25,50].indexOf(S.sessionSize))}</div>`,
+ const ver=await window.api.version();QI=await window.api.qInfo();const hasKey=await window.api.aiKeyHas();const st=await window.api.getSettings();const au=st.aiUsage||{in:0,out:0};const mi=['haiku','sonnet','opus'].indexOf(st.aiModel||'sonnet');
+ const pages={0:`<div class="opt"><span>${t('lang')}</span>${seg('lang',['English','עברית'],S.lang==='he'?1:0)}</div><div class="row" style="justify-content:space-between;gap:16px"><span><b style="font-weight:500">${t('dropzone')}</b><br><span class="small mute">${t('dropHint')}</span></span><button class="sw${st.dropzone?' on':''}" id="dzT" aria-label="${t('dropzone')}"></button></div><div class="opt"><span>${t('version')} ${esc(ver)}</span><div class="upd"><button class="btn" id="updB">${ic('undo',16)}${t('checkUpd')}</button><span class="small mute" id="updS">${esc(UPD)}</span></div></div>`,
+ 1:`<div class="opt"><span>${t('scanFolders')}</span>${S.roots.length?S.roots.map(p=>`<div class="tile" style="cursor:default"><span class="ti">${ic('folder',18)}</span><span style="min-width:0"><b dir="${FD()}">${esc(rootName(p))}</b><span class="small mute" dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p)}</span></span><button class="x" data-rm="${esc(p)}" aria-label="Remove">${ic('x',15)}</button></div>`).join(''):''}<button class="btn" id="addR">${ic('fmove',16)}${t('addFolder')}</button></div><div class="opt"><span>${t('sessionLen')}</span>${seg('sessionSize',['10','25','50'],[10,25,50].indexOf(S.sessionSize))}</div>`,
  2:`<div class="opt"><span>${tf('qInfo',{n:QI.n,s:fmt(QI.size)})}</span><div class="row"><button class="btn" id="qO">${ic('folder',16)}${t('qOpen')}</button><button class="btn" id="qE">${ic('x',16)}${t('qEmpty')}</button></div></div>`,
+ 4:`<div class="opt"><span>${t('aiKey')}</span>${hasKey?`<div class="row"><span class="small">${ic('lock',14)} ${t('aiKeyOk')}</span><button class="btn" id="kRm">${t('remove')}</button></div>`:`<form class="row" id="kF"><input id="kIn" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" class="inp" dir="ltr"><button class="btn pri">${t('save')}</button></form><span class="small mute" id="kMsg"><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">${t('getKey')}</a></span>`}</div>
+ <div class="opt"><span>${t('aiModel')}</span>${seg('aiModel',t('aiModels'),mi)}</div><div class="small mute">${tf('aiUsage',{i:(au.in||0).toLocaleString(),o:(au.out||0).toLocaleString()})}</div><div class="notice">${ic('shield',18)}${t('aiPrivacy')}</div>`,
  3:`<div class="opt"><span>${t('effects')}</span>${seg('fx',t('fxo'),S.fx)}</div><div class="opt"><span>${t('labels')}</span>${seg('labels',t('labo'),S.labels)}</div><div class="row" style="justify-content:space-between"><span>${t('sound')}</span><button class="sw${S.sound?' on':''}" data-t="sound" aria-label="${t('sound')}"></button></div><div class="row" style="justify-content:space-between"><span>${t('rmo')}</span><button class="sw${S.rm?' on':''}" data-t="rm" aria-label="${t('rmo')}"></button></div>`};
  $('settings').innerHTML=`<div class="wrap"><h1>${t('settings')}</h1><div class="sets"><div class="cats">${t('cats').map((n,i)=>`<button class="cat${S.cat===i?' on':''}" data-c="${i}">${ic(CATI[i],19)}<span>${n}</span></button>`).join('')}</div><div class="page"><b>${t('cats')[S.cat]}</b>${pages[S.cat]}</div></div></div>`;
  const P=$('settings');P.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.cat=+b.dataset.c;setView()});
- P.querySelectorAll('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=s.dataset.k,i=+b.dataset.i;if(k==='lang')setLang(i?'he':'en');else{S[k]=k==='sessionSize'?[10,25,50][i]:i;save({[k]:S[k]});setView()}}));
+ P.querySelectorAll('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=s.dataset.k,i=+b.dataset.i;if(k==='lang')setLang(i?'he':'en');else if(k==='aiModel'){save({aiModel:['haiku','sonnet','opus'][i]}).then(setView)}else{S[k]=k==='sessionSize'?[10,25,50][i]:i;save({[k]:S[k]});setView()}}));
  P.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;S[k]=!S[k];save({[k]:S[k]});document.documentElement.classList.toggle('rm',S.rm);setView()});
  P.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.roots=S.roots.filter(r=>r!==b.dataset.rm);delete S.sel[b.dataset.rm];save({roots:S.roots,sel:S.sel});setView()});
  if($('addR'))$('addR').onclick=async()=>{const ps=await window.api.pickFolders();ps.forEach(p=>{if(!S.roots.includes(p))S.roots.push(p);S.sel[p]=1});save({roots:S.roots,sel:S.sel});setView()};
  if($('updB'))$('updB').onclick=()=>{UPD='…';$('updS').textContent=UPD;window.api.checkUpdate()};
  if($('qO'))$('qO').onclick=()=>window.api.qOpen();
+ if($('dzT'))$('dzT').onclick=async()=>{await window.api.setDropzone(!st.dropzone);setView()};
+ if($('kRm'))$('kRm').onclick=async()=>{await window.api.aiKeyClear();setView()};
+ if($('kF'))$('kF').onsubmit=async e=>{e.preventDefault();const r=await window.api.aiKeySet($('kIn').value);if(r.ok){toast(t('aiKeyOk'));setView()}else $('kMsg').textContent=r.reason==='format'?t('aiKeyBad'):t('aiKeyEnc')};
  if($('qE'))$('qE').onclick=async()=>{const r=await window.api.qEmpty(30,{title:t('qTitle'),msg:t('qMsg'),detail:t('qDetail'),del:t('qDel'),cancel:t('cancel')});if(r.none)toast(t('qNone'));else if(r.removed)toast(tf('qDone',{n:r.removed}));setView()}}
 function setLang(l){S.lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='he'?'rtl':'ltr';$('tund').setAttribute('aria-label',t('undo'));save({lang:l});go(S.view)}
 window.api.on('upd',u=>{const m={none:t('updNone'),available:tf('updAvail',{v:u.v}),progress:tf('updProg',{p:u.p}),ready:tf('updReady',{v:u.v}),error:tf('updErr',{m:u.m}),dev:t('updDev')}[u.s]||'';UPD=m;if($('updS'))$('updS').textContent=m;
  if(u.s==='ready')toast(m,{action:{label:t('restart'),fn:()=>window.api.installUpdate()},stay:true})});
+
+/* ---------- AI assistant chat ---------- */
+let CHAT=[],AIBUSY=false,HASKEY=false,INDEXED=0;const TOOLN={search_files:'tSearch',summarize:'tSum',list_folder:'tList',find_related:'tRel',ask_user:'tAsk',propose_plan:'tPlan'};
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').split('\n').map(l=>/^\s*[-•]\s+/.test(l)?'<li>'+l.replace(/^\s*[-•]\s+/,'')+'</li>':l).join('\n').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>');
+const ACT={create_folder:['aCreate','folder'],move:['aMove','fmove'],rename:['aRename','text'],quarantine:['aQuar','tray']};
+async function renderChat(){HASKEY=await window.api.aiKeyHas();INDEXED=await window.api.aiIndexed();
+ const el=$('ai');const empty=!CHAT.length;
+ el.innerHTML=`<div class="chat"><div class="chead"><h1 style="margin:0">${t('ai')}</h1><span class="grow"></span>${CHAT.length?`<button class="btn" id="aiNew" style="height:40px">${ic('undo',16)}${t('aiNew')}</button>`:''}</div>
+ <div class="msgs" id="msgs">${empty?emptyChat():CHAT.map(chatItem).join('')}${AIBUSY?'<div class="typing"><i></i><i></i><i></i></div>':''}</div>
+ <form class="cin" id="cin"><textarea id="aiIn" rows="1" placeholder="${t('aiPh')}" dir="auto" ${HASKEY?'':'disabled'}></textarea><button class="btn pri" id="aiGo" aria-label="Send" ${HASKEY&&!AIBUSY?'':'disabled'}>${ic('play',16,0).replace('fill="none"','fill="currentColor"')}</button></form></div>`;
+ bindChat();hydrate(el);const m=$('msgs');m.scrollTop=m.scrollHeight}
+function emptyChat(){if(!HASKEY)return `<div class="aiempty">${ic('spark',40,1.6)}<h2>${t('aiHi')}</h2><p class="mute">${t('aiNoKey')}</p><button class="btn pri" data-go="key">${ic('lock',16)}${t('aiAddKey')}</button></div>`;
+ return `<div class="aiempty">${ic('spark',40,1.6)}<h2>${t('aiHi')}</h2><p class="mute">${INDEXED?t('aiSub'):t('aiNoScan')}</p>${INDEXED?`<div class="chips">${t('aiChips').map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:`<button class="btn pri" data-go="scan">${ic('search',16)}${t('scanBtn')}</button>`}</div>`}
+function fileRow(f){return `<div class="frow"><span data-ic="${esc(f.p)}" class="fti"></span><span class="fn"><b dir="${FD()}">${esc(f.name)}</b><small dir="ltr">${esc(dirOf(f.p))}</small></span><span class="small mute">${fmt(f.size)}</span><span class="small mute fdt">${dt(f.mtime)}</span><button class="ibtn" data-op="${esc(f.p)}" title="${t('open')}">${ic('ext',15)}</button><button class="ibtn" data-sh="${esc(f.p)}" title="${t('showIn')}">${ic('folder',15)}</button></div>`}
+function chatItem(it,i){
+ if(it.type==='user')return `<div class="bub me" dir="auto">${esc(it.text)}</div>`;
+ if(it.type==='ai')return `<div class="bub" dir="auto">${md(it.text)}</div>`;
+ if(it.type==='tool')return `<div class="tl">${AIBUSY&&i===CHAT.length-1?'<span class="spin"></span>':ic('check',13)}${t(TOOLN[it.name]||'tSearch')}</div>`;
+ if(it.type==='error')return `<div class="bub err">${esc(it.text)}${it.key?` <button class="btn" data-go="key" style="height:36px;margin-top:8px">${t('aiAddKey')}</button>`:''}</div>`;
+ if(it.type==='files'){const n=it.open?it.files.length:Math.min(8,it.files.length);return `<div class="blk"><div class="bh">${ic('search',15)}${tf('filesTotal',{n:it.count,s:fmt(it.total)})}</div>${it.files.slice(0,n).map(fileRow).join('')}${it.files.length>8&&!it.open?`<button class="more2" data-more="${i}">${tf('showAll',{n:it.files.length})}</button>`:''}</div>`}
+ if(it.type==='ask'){const done=it.answered;return `<div class="blk ask${done?' answered':''}"><div class="bq" dir="auto">${esc(it.question)}</div>${it.options.map((o,j)=>`<label class="opt2${it.sel.includes(o.id)?' on':''}"><input type="${it.multi?'checkbox':'radio'}" name="q${i}" data-ask="${i}" data-oid="${esc(o.id)}" ${it.sel.includes(o.id)?'checked':''} ${done?'disabled':''}><span class="bx">${ic('check',12,3)}</span><span><b dir="auto">${esc(o.label)}</b>${o.detail?`<small dir="auto">${esc(o.detail)}</small>`:''}</span></label>`).join('')}
+  ${done?`<div class="small mute">${it.cancel?t('planCancel'):tf('chosen',{a:it.options.filter(o=>it.sel.includes(o.id)).map(o=>o.label).join(', ')||'—'})}</div>`:`<div class="row"><button class="btn pri" data-ans="${i}">${t('cont')}</button><button class="btn" data-anx="${i}">${t('cancel')}</button></div>`}</div>`}
+ if(it.type==='plan'){const st=it.state;const nSel=it.sel.length;const tot=it.steps.reduce((a,x,j)=>a+(it.sel.includes(j)?(x.size||0):0),0);
+  return `<div class="blk plan st-${st}"><div class="bq"><b dir="${FD()}">${esc(it.title)}</b>${it.summary?`<small dir="auto">${esc(it.summary)}</small>`:''}</div>
+  ${st==='pending'?`<div class="row small"><button class="lnk" data-pall="${i}">${t('selAll')}</button><button class="lnk" data-pnone="${i}">${t('selNone')}</button><span class="mute">${nSel}/${it.steps.length}${tot?' · '+fmt(tot):''}</span></div>`:''}
+  <div class="steps">${it.steps.map((x,j)=>{const [lk,icn]=ACT[x.action]||['aMove','fmove'];const tgt=x.action==='move'?' → '+base(x.destination||''):x.action==='rename'?' → '+(x.new_name||''):'';return `<label class="stp${it.sel.includes(j)?' on':''}"><input type="checkbox" data-pst="${i}" data-j="${j}" ${it.sel.includes(j)?'checked':''} ${st!=='pending'?'disabled':''}><span class="bx">${ic('check',12,3)}</span><span class="sic">${ic(icn,15)}</span><span class="fn"><b dir="auto">${t(lk)}: ${esc(base(x.path))}${esc(tgt)}</b>${x.reason?`<small dir="${FD()}">${esc(x.reason)}</small>`:''}</span><span class="small mute">${x.size?fmt(x.size):''}</span></label>`}).join('')}</div>
+  ${st==='pending'?`<div class="row"><button class="btn pri" data-papp="${i}" ${nSel?'':'disabled'}>${ic('check',16)}${tf('approve',{n:nSel})}</button><button class="btn" data-pcx="${i}">${t('cancel')}</button></div>`:st==='done'?`<div class="row"><span class="small">${tf('planDone',{n:it.okN})}${it.failN?' · '+tf('planFail',{n:it.failN}):''}</span>${it.undone?`<span class="small mute">${t('undone')}</span>`:`<button class="btn" data-pundo="${i}" style="height:38px">${ic('undo',15)}${t('undo')}</button>`}</div>`:st==='cancelled'?`<div class="small mute">${t('planCancel')}</div>`:'<div class="tl"><span class="spin"></span></div>'}</div>`}
+ return ''}
+function bindChat(){const el=$('ai');
+ if($('aiNew'))$('aiNew').onclick=async()=>{await window.api.aiReset();CHAT=[];AIBUSY=false;renderChat()};
+ el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='key'){S.cat=4;go('settings')}else openSheet()});
+ el.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>aiSend(b.dataset.chip));
+ const ta=$('aiIn');if(ta){ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend(ta.value)}};if(HASKEY&&!AIBUSY)ta.focus()}
+ $('cin').onsubmit=e=>{e.preventDefault();aiSend($('aiIn').value)};
+ el.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>openFile(b.dataset.op));el.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>window.api.show(b.dataset.sh));
+ el.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{CHAT[+b.dataset.more].open=true;renderChat()});
+ el.querySelectorAll('[data-ask]').forEach(inp=>inp.onchange=()=>{const it=CHAT[+inp.dataset.ask];const id=inp.dataset.oid;if(it.multi){it.sel=inp.checked?[...it.sel,id]:it.sel.filter(x=>x!==id)}else it.sel=[id];renderChat()});
+ el.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.ans];it.answered=true;window.api.aiAnswer(it.id,{selected:it.sel});renderChat()});
+ el.querySelectorAll('[data-anx]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.anx];it.answered=true;it.cancel=true;window.api.aiAnswer(it.id,{cancel:true});renderChat()});
+ el.querySelectorAll('[data-pst]').forEach(inp=>inp.onchange=()=>{const it=CHAT[+inp.dataset.pst],j=+inp.dataset.j;it.sel=inp.checked?[...it.sel,j]:it.sel.filter(x=>x!==j);renderChat()});
+ el.querySelectorAll('[data-pall]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.pall];it.sel=it.steps.map((_,j)=>j);renderChat()});
+ el.querySelectorAll('[data-pnone]').forEach(b=>b.onclick=()=>{CHAT[+b.dataset.pnone].sel=[];renderChat()});
+ el.querySelectorAll('[data-papp]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.papp];it.state='running';window.api.aiAnswer(it.id,{approved:[...it.sel].sort((a,b)=>a-b)});renderChat()});
+ el.querySelectorAll('[data-pcx]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.pcx];it.state='cancelled';window.api.aiAnswer(it.id,{cancel:true});renderChat()});
+ el.querySelectorAll('[data-pundo]').forEach(b=>b.onclick=()=>{const it=CHAT[+b.dataset.pundo];const h=S.hist.find(x=>x.id===it.hid);if(h)undoEntry(h)})}
+function aiSend(text){text=String(text||'').trim();if(!text||AIBUSY||!HASKEY)return;CHAT.push({type:'user',text});AIBUSY=true;renderChat();window.api.aiSend(text);sfx(560,.05)}
+const chatUp=()=>{if(S.view==='ai')renderChat()};
+window.api.on('ai:busy',b=>{AIBUSY=b;chatUp()});
+window.api.on('ai:msg',m=>{CHAT.push({type:'ai',text:m.text});chatUp()});
+window.api.on('ai:tool',m=>{if(m.name==='ask_user'||m.name==='propose_plan')return;CHAT.push({type:'tool',name:m.name});chatUp()});
+window.api.on('ai:files',m=>{if(m.files.length)CHAT.push({type:'files',files:m.files,count:m.count,total:m.total});chatUp()});
+window.api.on('ai:ask',m=>{CHAT.push({type:'ask',id:m.id,question:m.question,multi:m.multi,options:m.options,sel:m.options.filter(o=>o.preselected).map(o=>o.id)});sfx(620,.06);chatUp()});
+window.api.on('ai:plan',m=>{CHAT.push({type:'plan',id:m.id,title:m.title,summary:m.summary,steps:m.steps,sel:m.steps.map((_,j)=>j),state:'pending'});sfx(620,.06);chatUp()});
+window.api.on('ai:planDone',m=>{const it=CHAT.find(x=>x.type==='plan'&&x.id===m.id);const okN=m.done.filter(d=>!d.mk).length;
+ if(it){it.state='done';it.okN=okN;it.failN=m.failed.length}
+ if(m.done.length){const h={id:Date.now().toString(36)+'p',t:Date.now(),a:'plan',label:m.title,p:'',bytes:0,xp:20,done:m.done,undone:false};S.hist.push(h);S.xp+=20;save({hist:S.hist.slice(-400),xp:S.xp});if(it)it.hid=h.id;burst(innerWidth/2,innerHeight/2,'#4f86ff',26)}
+ window.api.qInfo().then(q=>QI=q);chatUp()});
+window.api.on('ai:error',m=>{CHAT.push({type:'error',text:m.code==='noKey'?t('aiNoKey'):m.message,key:m.code==='noKey'});chatUp()});
+window.api.on('hist:changed',async()=>{const st=await window.api.getSettings();S.hist=st.hist||[];if(S.view==='history')histView()});
 
 /* ---------- toast ---------- */
 let tT;function toast(m,o={}){$('tmsg').textContent=m;$('tund').style.display=o.undo?'grid':'none';$('tund').dataset.h=o.undo||'';

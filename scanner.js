@@ -47,6 +47,69 @@ async function walk(root) {
   }
 }
 
+
+/* ---------- EXIF (JPEG) ---------- */
+async function readExif(p) {
+  let fd; try {
+    fd = await fsp.open(p, 'r'); const b = Buffer.alloc(131072); const { bytesRead } = await fd.read(b, 0, b.length, 0);
+    if (bytesRead < 12 || b[0] !== 0xFF || b[1] !== 0xD8) return null;
+    let o = 2;
+    while (o + 4 < bytesRead) {
+      if (b[o] !== 0xFF) return null;
+      const mk = b[o + 1], len = b.readUInt16BE(o + 2);
+      if (mk === 0xE1 && b.toString('latin1', o + 4, o + 10) === 'Exif\0\0') return parseTiff(b, o + 10, bytesRead);
+      if (mk === 0xDA) return null; o += 2 + len;
+    }
+  } catch { } finally { if (fd) await fd.close().catch(() => { }); }
+  return null;
+}
+function parseTiff(b, t, end) {
+  const le = b.toString('latin1', t, t + 2) === 'II';
+  const u16 = o => le ? b.readUInt16LE(o) : b.readUInt16BE(o), u32 = o => le ? b.readUInt32LE(o) : b.readUInt32BE(o);
+  const out = {};
+  const str = (cnt, off) => { const at = cnt > 4 ? t + off : null; if (at === null || at + cnt > end) return ''; return b.toString('latin1', at, at + cnt).replace(/\0.*$/, '').trim(); };
+  const ifd = (o, exif) => {
+    if (o + 2 > end) return; const n = u16(o);
+    for (let i = 0; i < n; i++) {
+      const e = o + 2 + i * 12; if (e + 12 > end) return;
+      const tag = u16(e), type = u16(e + 2), cnt = u32(e + 4), val = u32(e + 8);
+      if (tag === 0x0110) out.model = str(cnt, val);
+      else if (tag === 0x8769) ifd(t + val, true);
+      else if (exif && tag === 0x9003) out.taken = str(cnt, val);
+      else if (exif && (tag === 0xA002 || tag === 0xA003)) out[tag === 0xA002 ? 'w' : 'h'] = type === 3 ? u16(e + 8) : val;
+    }
+  };
+  try { ifd(t + u32(t + 4), false); } catch { }
+  if (out.taken) { const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(out.taken); out.ts = m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null; }
+  return out;
+}
+
+/* ---------- Hebrew name repair ---------- */
+const CP1252_SPECIAL = { '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8A, '‹': 0x8B, 'Œ': 0x8C, 'Ž': 0x8E, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '˜': 0x98, '™': 0x99, 'š': 0x9A, '›': 0x9B, 'œ': 0x9C, 'ž': 0x9E, 'Ÿ': 0x9F };
+const CP437_HI = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢';
+const HEB = /[א-ת]/;
+function fixHebrew(n) {
+  if (HEB.test(n)) return null;
+  if (/×./.test(n)) {
+    try {
+      const bytes = [...n].map(ch => { const c = ch.charCodeAt(0); if (c < 256) return c; if (CP1252_SPECIAL[ch] !== undefined) return CP1252_SPECIAL[ch]; throw 0; });
+      const s = Buffer.from(bytes).toString('utf8');
+      if (HEB.test(s) && !s.includes('�')) return s;
+    } catch { }
+  }
+  const letters = n.replace(/[\s\d._\-()[\]]/g, '');
+  const a = n.match(/[à-ú]/g);
+  if (a && a.length >= 3 && a.length >= letters.length * 0.6) return n.replace(/[à-ú]/g, c => String.fromCharCode(0x05D0 + c.charCodeAt(0) - 0xE0));
+  const h = [...n].filter(c => { const i = CP437_HI.indexOf(c); return i >= 0 && i <= 0x1A; });
+  if (h.length >= 3 && h.length >= letters.length * 0.6) return [...n].map(c => { const i = CP437_HI.indexOf(c); return i >= 0 && i <= 0x1A ? String.fromCharCode(0x05D0 + i) : c; }).join('');
+  return null;
+}
+
+/* ---------- sensitive names ---------- */
+const SENS = [/passport|דרכון/i, /(^|[^a-z])id[\s_-]?(card|scan)|ת\.?ז\.?(\s|_|-|$)|תעודת[\s_-]?זהות/i, /bank[\s_-]?statement|account[\s_-]?statement|דף[\s_-]?חשבון|עו"ש/i, /password|passwd|סיסמ|credentials|login[\s_-]?details/i, /payslip|pay[\s_-]?stub|תלוש[\s_-]?(שכר|משכורת)|טופס[\s_-]?106|tax[\s_-]?return/i, /credit[\s_-]?card|כרטיס[\s_-]?אשראי/i];
+const SENS_EXT = new Set(['kdbx', 'pem', 'key', 'pfx', 'p12', 'ovpn']);
+const isSensitive = f => SENS_EXT.has(ext(f.name)) || SENS.some(r => r.test(f.name));
+
 async function partialHash(p, size) {
   const fd = await fsp.open(p, 'r');
   try {
@@ -140,6 +203,26 @@ function buildCards(dupSets) {
   const parts = files.filter(f => PARTIAL.has(ext(f.name)) && !used.has(f.p)).map(f => { used.add(f.p); return item(f, { root: f.root }); });
   for (const [root, arr] of Object.entries(byRoot(parts))) cards.push({ k: 'partial', root, items: arr });
 
+  // 3b. broken Hebrew names (files and folders)
+  const heb = [];
+  for (const f of files) { const fx = fixHebrew(f.name); if (fx) heb.push({ p: f.p, name: f.name, newName: fx, size: f.size, mtime: f.mtime, isDir: false, root: f.root }); }
+  for (const d of dirs) if (d.depth > 0) { const nm = path.basename(d.p), fx = fixHebrew(nm); if (fx) heb.push({ p: d.p, name: nm, newName: fx, size: 0, mtime: 0, isDir: true, root: d.root }); }
+  for (const [root, arr] of Object.entries(byRoot(heb))) cards.push({ k: 'hebfix', root, items: arr.slice(0, 300) });
+
+  // 3c. sensitive-looking files that are lying around
+  for (const f of files) {
+    if (used.has(f.p) || !isSensitive(f) || /private|secure|personal|אישי|פרטי/i.test(f.dir)) continue;
+    f.sens = true; used.add(f.p);
+    cards.push({ k: 'file', reason: 'sensitive', sug: 'move', dest: 'private', root: f.root, items: [item(f)] });
+  }
+
+  // 3d. photo moment candidates (refined with image similarity in the main process)
+  const photos = files.filter(f => !used.has(f.p) && f.exif && f.ts).sort((a, b) => a.ts - b.ts);
+  let cur = [];
+  const flush = () => { if (cur.length >= 2 && cur.length <= 12) cards.push({ k: 'photosCand', root: cur[0].root, items: cur.map(f => item(f, { model: f.exif.model || '', w: f.exif.w || 0, h: f.exif.h || 0, ts: f.ts, root: f.root })) }); cur = []; };
+  for (const f of photos) { if (cur.length && (f.ts - cur[cur.length - 1].ts > 60000 || cur.length >= 12)) flush(); cur.push(f); }
+  flush();
+
   // 4. version families (folders, projects, documents, archives, videos)
   const kids = new Map();
   const addKid = (dir, x) => { const a = kids.get(dir); a ? a.push(x) : kids.set(dir, [x]); };
@@ -201,10 +284,17 @@ function buildCards(dupSets) {
     stage = 0; post({}, true);
     for (const r of roots) await walk(r);
     stage = 1; post({}, true);
+    let ex = 0;
+    for (const f of files) {
+      if (ex >= 6000) break; const e = ext(f.name);
+      if ((e === 'jpg' || e === 'jpeg') && !/^(screenshot|צילום מסך)/i.test(f.name)) { await gate(); const x = await readExif(f.p); ex++; if (x) { f.exif = x; f.ts = x.ts; } post({ cur: f.dir }); }
+    }
     const sets = await findDuplicates();
     const cards = buildCards(sets);
     stage = 4;
-    parentPort.postMessage({ type: 'done', cards, found, bytes });
+    const index = files.map(f => ({ p: f.p, name: f.name, size: f.size, mtime: f.mtime, root: f.root, s: f.sens ? 1 : 0 }));
+    const dirIndex = dirs.map(d => ({ p: d.p, root: d.root, depth: d.depth }));
+    parentPort.postMessage({ type: 'done', cards, found, bytes, index, dirIndex });
   } catch (e) {
     parentPort.postMessage({ type: e.message === 'cancelled' ? 'cancelled' : 'error', message: String(e && e.message || e) });
   }
