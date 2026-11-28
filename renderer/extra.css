@@ -152,3 +152,4 @@ button.mt{font:inherit;color:inherit;text-align:start;cursor:pointer}button.mt[d
 .simb b{font-size:19px;font-weight:600}.simlist{width:100%;display:grid;gap:2px;text-align:start;background:var(--panel2);border-radius:14px;padding:8px 10px;margin:6px 0}
 .simbtns{display:grid;gap:8px;width:100%}.simbtns .btn{justify-content:center;height:46px}
 .btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.bpRow{display:flex;justify-content:space-between;align-items:baseline;width:100%}.bpRow b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.bpNow{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
