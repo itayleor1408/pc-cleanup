@@ -1,0 +1,28 @@
+name: Smoke test on Windows
+on: workflow_dispatch
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci || npm install
+      - run: npx electron-builder --win --dir --publish never
+      - name: Launch and inspect
+        shell: pwsh
+        env: { PCC_LOG_STDOUT: '1', ELECTRON_ENABLE_LOGGING: '1' }
+        run: |
+          $exe = Get-ChildItem -Recurse dist/win-unpacked -Filter "PC Cleanup.exe" | Select-Object -First 1
+          $p = Start-Process -FilePath $exe.FullName -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          Start-Sleep -Seconds 25
+          Get-Process | Where-Object { $_.ProcessName -like "PC Cleanup*" } | Select-Object Id, ProcessName, MainWindowTitle, MainWindowHandle | Format-Table -AutoSize | Out-String -Width 300
+          "---- stdout"; Get-Content out.txt -ErrorAction SilentlyContinue | Select-Object -Last 60
+          "---- stderr"; Get-Content err.txt -ErrorAction SilentlyContinue | Select-Object -Last 80
+          "---- main.log"; Get-Content "$env:APPDATA\PC Cleanup\main.log" -ErrorAction SilentlyContinue
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("shot.png")
+          Stop-Process -Name "PC Cleanup" -Force -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with: { name: shot, path: shot.png }

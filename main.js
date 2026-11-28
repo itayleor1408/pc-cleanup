@@ -9,7 +9,13 @@ const { createDropzone } = require('./dropzone');
 const { safeStorage } = require('electron');
 let INDEX = [], DIRS = [];
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+// crash log, so problems on a user's PC can be found
+const LOGF = () => { try { return path.join(app.getPath('userData'), 'main.log'); } catch { return path.join(os.tmpdir(), 'pc-cleanup-main.log'); } };
+function log(...a) { const line = new Date().toISOString() + ' ' + a.map(x => x && x.stack ? x.stack : String(x)).join(' ') + '\n'; try { fs.appendFileSync(LOGF(), line); } catch { } if (process.env.PCC_LOG_STDOUT) process.stdout.write(line); }
+process.on('uncaughtException', e => log('uncaught', e));
+process.on('unhandledRejection', e => log('unhandled', e));
+log('start', app.getVersion(), process.platform, process.versions.electron);
+if (!app.requestSingleInstanceLock()) { log('second instance, quitting'); app.quit(); }
 
 let win = null, worker = null, updater = null, away = false;
 const UD = () => app.getPath('userData');
