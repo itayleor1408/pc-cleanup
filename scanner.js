@@ -121,18 +121,20 @@ const SENS = [/passport|דרכון/i, /(^|[^a-z])id[\s_-]?(card|scan)|ת\.?ז\.?
 const SENS_EXT = new Set(['kdbx', 'pem', 'key', 'pfx', 'p12', 'ovpn']);
 const isSensitive = f => SENS_EXT.has(ext(f.name)) || SENS.some(r => r.test(f.name));
 
+const allZero = b => { for (let i = 0; i < b.length; i += 97) if (b[i] !== 0) return false; return b.every(x => x === 0); };
 async function partialHash(p, size) {
   const fd = await fsp.open(p, 'r');
   try {
     const h = crypto.createHash('sha1'), n = Math.min(65536, size), b = Buffer.alloc(n);
-    await fd.read(b, 0, n, 0); h.update(b);
+    const { bytesRead } = await fd.read(b, 0, n, 0); if (bytesRead < n || allZero(b)) return null; h.update(b);
     if (size > 131072) { const b2 = Buffer.alloc(65536); await fd.read(b2, 0, 65536, size - 65536); h.update(b2); }
     return h.digest('hex');
   } finally { await fd.close(); }
 }
 // Files up to 64 MB are hashed completely. Bigger ones (videos etc.) are compared on 16 evenly spread
 // 64 KB samples plus their exact size, which is fast and in practice never matches two different files.
-async function contentHash(p, size) {
+async function fullHash(p) { return new Promise((res, rej) => { const h = crypto.createHash('sha256'); fs.createReadStream(p, { highWaterMark: 1 << 20 }).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); }); }
+async function contentHashUnused(p, size) {
   if (size <= 64e6) return new Promise((res, rej) => { const h = crypto.createHash('sha1'); fs.createReadStream(p, { highWaterMark: 1 << 20 }).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
   const fd = await fsp.open(p, 'r');
   try { const h = crypto.createHash('sha1'), b = Buffer.alloc(65536); for (let i = 0; i < 16; i++) { const pos = Math.floor((size - 65536) * i / 15); await fd.read(b, 0, 65536, pos); h.update(b); } h.update(String(size)); return 's' + h.digest('hex'); }
@@ -168,9 +170,20 @@ async function findDuplicates() {
     for (const g of byPart.values()) {
       if (g.length < 2 || skipDups) continue;
       if (g[0].size <= 131072) { sets.push(g); continue; }
+      // every byte must match, and the type must match
       const byFull = new Map();
-      await pool(g, 4, async f => { await gate(); try { const h = await contentHash(f.p, f.size); const a = byFull.get(h); a ? a.push(f) : byFull.set(h, [f]); } catch { } });
-      for (const s of byFull.values()) { const byExt = new Map(); for (const f of s) { const e = ext(f.name); const x = byExt.get(e); x ? x.push(f) : byExt.set(e, [f]); } for (const g2 of byExt.values()) if (g2.length > 1) sets.push(g2); }
+      await pool(g, 3, async f => { await gate(); try { const h = await fullHash(f.p); const a = byFull.get(h); a ? a.push(f) : byFull.set(h, [f]); } catch { } });
+      for (const s2 of byFull.values()) {
+        if (s2.length < 2) continue;
+        const byExt = new Map(); for (const f of s2) { const e = ext(f.name); const x = byExt.get(e); x ? x.push(f) : byExt.set(e, [f]); }
+        for (const g2 of byExt.values()) {
+          if (g2.length < 2) continue;
+          // the same physical file reached through two paths (links, OneDrive) is not a copy
+          const seen = new Map(), uniq = [];
+          for (const f of g2) { let key = f.p; try { const st = await fsp.stat(f.p, { bigint: true }); if (st.ino) key = st.dev + ':' + st.ino; } catch { } if (!seen.has(key)) { seen.set(key, 1); uniq.push(f); } }
+          if (uniq.length > 1) sets.push(uniq);
+        }
+      }
     }
   }
   for (const f of flat) delete f._ph;
