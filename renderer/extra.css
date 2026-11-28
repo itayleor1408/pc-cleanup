@@ -138,3 +138,9 @@ button.mt{font:inherit;color:inherit;text-align:start;cursor:pointer}button.mt[d
 .badge.safe{color:#fff;background:var(--ok);font-weight:500}
 .badge.chk{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,var(--panel))}
 .grid4.scroll{overflow-y:auto;grid-template-rows:none;grid-auto-rows:calc(50% - 4px);overscroll-behavior:contain}
+
+.hi{grid-template-columns:auto minmax(0,1fr) auto auto}
+.hx{background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:0;min-width:0}.hx svg{display:inline;vertical-align:-1px}
+.hfiles{grid-column:1/-1;display:grid;gap:4px;padding:6px 0 2px;border-top:1px solid var(--line);margin-top:4px}
+.hf{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 2px}
+.btn.sm2{height:36px;padding:0 12px;font-size:13px;border-radius:11px;gap:6px}

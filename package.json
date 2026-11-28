@@ -1,7 +1,7 @@
 {
   "name": "pc-cleanup",
   "productName": "PC Cleanup",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Clean your PC like a game. Safe, fast, undoable.",
   "main": "main.js",
   "author": "PC Cleanup",

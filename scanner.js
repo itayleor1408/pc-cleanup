@@ -170,7 +170,7 @@ async function findDuplicates() {
       if (g[0].size <= 131072) { sets.push(g); continue; }
       const byFull = new Map();
       await pool(g, 4, async f => { await gate(); try { const h = await contentHash(f.p, f.size); const a = byFull.get(h); a ? a.push(f) : byFull.set(h, [f]); } catch { } });
-      for (const s of byFull.values()) if (s.length > 1) sets.push(s);
+      for (const s of byFull.values()) { const byExt = new Map(); for (const f of s) { const e = ext(f.name); const x = byExt.get(e); x ? x.push(f) : byExt.set(e, [f]); } for (const g2 of byExt.values()) if (g2.length > 1) sets.push(g2); }
     }
   }
   for (const f of flat) delete f._ph;
@@ -211,16 +211,13 @@ function buildCards(dupSets) {
   const used = new Set(), cards = [];
   const item = (f, extra) => ({ p: f.p, name: f.name, size: f.size, mtime: f.mtime, isDir: false, ...extra });
 
-  // 1. exact duplicates: one card per root folder
-  const dupItems = [];
+  // 1. exact duplicates: one card per set, showing the original next to its copies
   for (const set of dupSets) {
-    const sorted = [...set].sort((a, b) => keeperScore(a) - keeperScore(b)); const keep = sorted[0];
-    used.add(keep.p);
-    for (const f of sorted.slice(1)) { dupItems.push(item(f, { keeper: keep.p, root: f.root })); used.add(f.p); }
+    const sorted = [...set].sort((a, b) => keeperScore(a) - keeperScore(b));
+    sorted.forEach(f => used.add(f.p));
+    cards.push({ k: 'dups', root: sorted[0].root, items: sorted.map(f => item(f, { root: f.root })), win: [0] });
   }
   const byRoot = (arr) => arr.reduce((m, x) => { const a = areaOf(x.p); (m[a] = m[a] || []).push(x); return m; }, {});
-  for (const [root, arr] of Object.entries(byRoot(dupItems))) cards.push({ k: 'dups', root, items: arr.sort((a, b) => b.size - a.size) });
-
   // 2. empty files and folders
   const empties = [];
   for (const f of files) if (f.size === 0 && !used.has(f.p)) { empties.push(item(f, { root: f.root })); used.add(f.p); }
