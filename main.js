@@ -38,7 +38,9 @@ const MANIFEST = () => path.join(QDIR(), 'manifest.json');
 function readJSON(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { try { return JSON.parse(fs.readFileSync(f + '.bak', 'utf8')); } catch { return d; } } }
 function writeJSON(f, o) { fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(o)); if (fs.existsSync(f)) { try { JSON.parse(fs.readFileSync(f, 'utf8')); fs.copyFileSync(f, f + '.bak'); } catch { } } fs.renameSync(tmp, f); }
 const patchSettings = patch => writeJSON(SETTINGS(), { ...readJSON(SETTINGS(), {}), ...patch });
-const policy = createPolicy({ settings: () => readJSON(SETTINGS(), {}), userData: UD(), fixed: ['desktop','documents','downloads','pictures','videos','music'].map(k => { try { return app.getPath(k); } catch { return null; } }), apps: () => APPS });
+let SET_CACHE = null, SET_MTIME = -1;
+function policySettings() { let t = -2; try { t = fs.statSync(SETTINGS()).mtimeMs; } catch { } if (t !== SET_MTIME || !SET_CACHE) { SET_CACHE = readJSON(SETTINGS(), {}); SET_MTIME = t; } return SET_CACHE; }
+const policy = createPolicy({ settings: policySettings, userData: UD(), fixed: ['desktop','documents','downloads','pictures','videos','music'].map(k => { try { return app.getPath(k); } catch { return null; } }), apps: () => APPS });
 CACHES.setPolicy(policy);
 const OPS = createOperations({ file: path.join(UD(), 'operations.json'), readJSON, writeJSON, policy, settings: () => readJSON(SETTINGS(), {}), writeSettings: patchSettings, caches: CACHES, legacyRecovery: readJSON(MANIFEST(), []) });
 try { const saved = readJSON(path.join(UD(), 'scan-index.json'), null); if (saved) { INDEX = saved.index || []; DIRS = saved.dirs || []; CARDS = (saved.cards || []).filter(c => c.k !== 'cache'); scanSummary = saved.summary; } } catch { }
@@ -135,13 +137,35 @@ function visibleCards() {
   }).filter(c => c.items.length && (!['dups','photos','versions'].includes(c.k) || c.items.length > 1));
 }
 ipcMain.handle('library:state', () => ({ summary: scanSummary, cards: visibleCards(), apps: APPS, operations: OPS.list() }));
+// "Hide protected" over a whole-drive scan: check each folder once (memo) instead of every file walking up
+// the disk, work in slices so the window stays responsive, and remember the answer until the scan or the
+// protection list changes, so paging is instant.
+let HIDE_MEMO = null;
+async function withoutProtected(list, folders) {
+  const st = policySettings(), key = JSON.stringify(st.protected || []) + '|' + list.length + '|' + folders;
+  if (HIDE_MEMO && HIDE_MEMO.list === list && HIDE_MEMO.key === key) return HIDE_MEMO.out;
+  const { PROGRAM_NAMES } = require('./safety'), dirMemo = new Map(), keep = (st.protected || []).map(x => x.p);
+  const dirReason = d => { if (!dirMemo.has(d)) dirMemo.set(d, policy.reason(d)); return dirMemo.get(d); };
+  const out = [];
+  for (let i = 0; i < list.length;) {
+    const until = Date.now() + 25;
+    for (let j = i; j < list.length; j++, i = j) { if ((j & 1023) === 0 && j > i && Date.now() > until) break;
+      const f = list[j];
+      const hidden = folders ? !!policy.reason(f.p, { descendants: true })
+        : keep.some(k => within(f.p, k)) || PROGRAM_NAMES.test(f.name || path.basename(f.p)) || !!dirReason(path.dirname(f.p));
+      if (!hidden) out.push(f);
+    }
+    await new Promise(r => setImmediate(r));
+  }
+  HIDE_MEMO = { list, key, out }; return out;
+}
 ipcMain.handle('library:query', async (_e, o = {}) => {
   let list = o.mode === 'folders' ? DIRS : INDEX;
+  if (o.hideProtected) list = await withoutProtected(list, o.mode === 'folders'); // first, on the full list, so the answer is reused while paging and filtering
   const q = String(o.q || '').toLowerCase(); if (q) list = list.filter(f => f.p.toLowerCase().includes(q));
   if (o.under) list = list.filter(f => within(f.p, o.under));
   if (o.type) { const types = { video: /\.(mp4|mov|mxf|mkv|avi|braw|r3d)$/i, image: /\.(jpg|jpeg|png|psd|exr|heic|tiff?)$/i, audio: /\.(wav|mp3|aiff?|flac|m4a)$/i, software: /\.(exe|dll|msi|msix|sys)$/i, project: /\.(prproj|aep|blend|drp)$/i, archive: /\.(zip|7z|rar|iso)$/i }; if (types[o.type]) list = list.filter(f => types[o.type].test(f.name)); }
   if (Number(o.minMB) > 0) list = list.filter(f => f.size >= Number(o.minMB) * 1e6);
-  if (o.hideProtected) list = list.filter(f => !policy.reason(f.p, { descendants: !!f.isDir }));
   list = [...list].sort((a, b) => o.sort === 'name' ? a.name.localeCompare(b.name) : o.sort === 'newest' ? b.mtime - a.mtime : o.sort === 'oldest' ? a.mtime - b.mtime : b.size - a.size);
   const offset = Math.max(0, Number(o.offset) || 0), limit = Math.min(200, Math.max(1, Number(o.limit) || 100));
   return { total: list.length, bytes: list.reduce((n, f) => n + f.size, 0), items: await require('./allocated').allocation(list.slice(offset, offset + limit).map(decorated)) };
@@ -407,7 +431,7 @@ ipcMain.handle('app:focus', () => { if (win) { if (win.isMinimized()) win.restor
 const KEYF = () => path.join(UD(), (readJSON(SETTINGS(), {}).aiProvider || 'openrouter') === 'claude' ? 'ai.key' : 'ai-' + (readJSON(SETTINGS(), {}).aiProvider || 'openrouter') + '.key');
 function getKey() { if (readJSON(SETTINGS(), {}).aiProvider === 'ollama') return null; if (process.env.PCC_AI_KEY) return process.env.PCC_AI_KEY; try { const b = fs.readFileSync(KEYF()); return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(b) : null; } catch { return null; } }
 const AI = createAI({
-  getIndex: () => INDEX.filter(f => !f.s && !policy.userReason(f.p)), canRead: p => !!p && INDEX.some(f => norm(f.p) === norm(p) && !f.s) && !policy.userReason(p) || !!p && DIRS.some(f => norm(f.p) === norm(p)) && !policy.userReason(p), stageSteps: steps => OPS.add(steps), getDirs: () => DIRS, getRoots: () => readJSON(SETTINGS(), {}).roots || [], send, runSteps, getKey,
+  getIndex: aiIndex, canRead: p => { if (!p) return false; const f = knownMap().get(norm(p)); return !!f && !f.s && !policy.userReason(p); }, stageSteps: steps => OPS.add(steps), getDirs: () => DIRS, getRoots: () => readJSON(SETTINGS(), {}).roots || [], send, runSteps, getKey,
   readSettings: () => readJSON(SETTINGS(), {}), writeSettings: p => writeJSON(SETTINGS(), { ...readJSON(SETTINGS(), {}), ...p }),
   folders: () => { const o = {}; for (const n of ['desktop', 'documents', 'downloads', 'pictures', 'videos', 'music']) { try { o[n] = app.getPath(n); } catch { } } return o; }
 });
@@ -426,9 +450,13 @@ ipcMain.handle('voice:start', () => new Promise(res => {
 }));
 
 const inspectFile = createInvestigator({ policy, settings: () => readJSON(SETTINGS(), {}), getKey, cacheFile: path.join(UD(), 'explanations.json'), readJSON, writeJSON, known: p => knownSet().has(norm(p)) });
-// Fast lookup of scanned paths, rebuilt only when the scan results change (was a full pass over every file per click).
+// Fast lookup of scanned paths, rebuilt only when the scan results change (was a full pass over every file per check).
 let KNOWN = null, KNOWN_FOR = null, KNOWN_N = -1;
-function knownSet() { if (KNOWN_FOR !== INDEX || KNOWN_N !== INDEX.length + DIRS.length) { KNOWN_N = INDEX.length + DIRS.length; KNOWN = new Set(); for (const f of INDEX) KNOWN.add(norm(f.p)); for (const f of DIRS) KNOWN.add(norm(f.p)); KNOWN_FOR = INDEX; } return KNOWN; }
+function knownMap() { if (KNOWN_FOR !== INDEX || KNOWN_N !== INDEX.length + DIRS.length) { KNOWN_N = INDEX.length + DIRS.length; KNOWN = new Map(); for (const f of INDEX) KNOWN.set(norm(f.p), f); for (const f of DIRS) KNOWN.set(norm(f.p), f); KNOWN_FOR = INDEX; } return KNOWN; }
+function knownSet() { return knownMap(); }
+// Files the assistant may see: not private-looking, not under a Keep rule. Cached until the scan or Keep rules change.
+let AI_IDX = null;
+function aiIndex() { const keep = (policySettings().protected || []).map(x => x.p), key = keep.join('|'); if (AI_IDX && AI_IDX.list === INDEX && AI_IDX.key === key && AI_IDX.n === INDEX.length) return AI_IDX.out; const out = INDEX.filter(f => !f.s && !keep.some(k => within(f.p, k))); AI_IDX = { list: INDEX, key, n: INDEX.length, out }; return out; }
 ipcMain.handle('file:explain', (_e, p, options) => inspectFile(p, options));
 ipcMain.handle('ai:test', async () => { const s = readJSON(SETTINGS(), {}); if (s.aiProvider !== 'ollama' && !s.aiConsent) throw new Error('Enable metadata sharing first'); const r = await require('./providers').request({ settings: s, key: getKey(), system: 'Reply briefly.', conv: [{ role: 'user', content: 'Reply: Connection working' }] }); return r.content.filter(b => b.type === 'text').map(b => b.text).join(' '); });
 

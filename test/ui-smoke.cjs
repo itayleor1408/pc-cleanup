@@ -73,6 +73,26 @@ app.whenReady().then(async () => {
     await js(`document.querySelector('#settings [data-c="4"]').click()`); await wait(() => js('!!document.querySelector(".seg[data-k=aiProv]")'), 'AI providers');
     await js(`document.querySelector('.seg[data-k=aiProv] [data-i="2"]').click()`); await wait(async () => (await js('window.api.getSettings()')).aiProvider === 'ollama', 'choose Ollama');
     await shot('classic-settings-ai');
+    // assistant end-to-end with a fake slow local model (stands in for Ollama): live step, file count, timer, Stop
+    const http = require('http'); let calls = 0;
+    const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', () => { calls++;
+      const msg = calls === 1 ? { role: 'assistant', content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'summarize', arguments: '{}' } }] } : { role: 'assistant', content: 'Your biggest item is big-video.mov.' };
+      setTimeout(() => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ choices: [{ message: msg }] })); }, 2500); }); });
+    await new Promise(r => srv.listen(11434, '127.0.0.1', r));
+    await js(`document.getElementById('fab').click()`); await sleep(300);
+    await js(`document.querySelector('#aip [data-chip]').click()`);
+    await wait(() => js('!!document.getElementById("aiStop") && /\\d:\\d\\d/.test(document.getElementById("aiStatT")?.textContent||"")'), 'timer and Stop while waiting');
+    assert.ok(/Working · 0:0\d/.test(await js('document.getElementById("aiStatT").textContent')), 'timer counts from 0:00');
+    await shot('classic-ai-working');
+    await wait(() => js('(document.getElementById("aip").textContent||"").includes("biggest item")'), 'answer after summarizing', 200);
+    assert.ok(await js('!document.getElementById("aiStop")'), 'Stop disappears when done');
+    await shot('classic-ai-answer');
+    // Stop during a slow answer
+    calls = 0; await js(`document.querySelector('#aip [data-chip]')?.click() || (document.getElementById('aiIn').value='again', document.getElementById('cin').requestSubmit())`);
+    await wait(() => js('!!document.getElementById("aiStop")'), 'busy again');
+    await js(`document.getElementById('aiStop').click()`); await wait(() => js('!document.getElementById("aiStop")'), 'stopped');
+    await sleep(3000); assert.ok(await js('!document.getElementById("aiStop")'), 'a stopped run does not come back');
+    srv.close(); await js(`document.getElementById('fab').click()`); await sleep(200);
     // Hebrew right-to-left
     await js(`document.querySelector('#settings [data-c="0"]').click()`); await sleep(200);
     await js(`document.querySelector('.seg[data-k=lang] [data-i="1"]').click()`); await wait(() => js('document.documentElement.dir==="rtl"'), 'Hebrew');

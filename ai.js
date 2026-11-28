@@ -45,7 +45,7 @@ const TOOLS = [
 
 function createAI(ctx) {
   // ctx: { getIndex, getDirs, getRoots, send, runSteps, readSettings, writeSettings, getKey, folders }
-  let conv = [], waiting = new Map(), busy = false, stopFlag = false;
+  let conv = [], waiting = new Map(), busy = false, stopFlag = false, abort = null, gen = 0;
 
   const idx = () => (ctx.getIndex() || []).filter(f => !f.s); // sensitive-looking files are never shared
   const inside = (p, dir) => p.toLowerCase().startsWith(path.resolve(dir).toLowerCase() + path.sep);
@@ -67,41 +67,67 @@ Rules:
 
   async function call() {
     const s = ctx.readSettings();
-    const j = await request({ settings: s, key: ctx.getKey(), system: system(), conv, tools: TOOLS });
+    abort = new AbortController(); const j = await request({ settings: s, key: ctx.getKey(), system: system(), conv, tools: TOOLS, signal: abort.signal });
     const u = j.usage || {}; const st = ctx.readSettings(); const au = st.aiUsage || { in: 0, out: 0 };
     au.in += u.input_tokens || 0; au.out += u.output_tokens || 0; ctx.writeSettings({ aiUsage: au }); ctx.send('ai:usage', au);
     return j;
   }
 
+  async function slices(list, name, fn) {
+    // time-boxed slices: never hold the app for more than ~25 ms at a time
+    const N = list.length; let i = 0, last = 0;
+    while (i < N) {
+      if (stopFlag) throw new Error('Stopped');
+      const until = Date.now() + 25;
+      while (i < N) { const f = list[i++]; if (!f.s) fn(f); if ((i & 1023) === 0 && Date.now() > until) break; } // sensitive-looking files are never shared
+      if (Date.now() - last > 200) { last = Date.now(); ctx.send('ai:progress', { name, done: i, total: N }); }
+      await new Promise(r => setImmediate(r));
+    }
+    ctx.send('ai:progress', { name, done: N, total: N });
+  }
   function filesOut(list) { return list.map(f => ({ path: f.p, size_mb: mb(f.size), changed: iso(f.mtime) })); }
 
   async function tool(b) {
     const a = b.input || {};
+    // Both tools walk the whole scan index, which can be millions of files. They work in slices and yield
+    // between them so the app never freezes, report progress to the chat, and keep only the top results
+    // instead of sorting everything.
     if (b.name === 'search_files') {
-      let L = idx();
-      if (a.name_contains) { const q = a.name_contains.toLowerCase(); L = L.filter(f => f.name.toLowerCase().includes(q)); }
-      if (a.extensions && a.extensions.length) { const s = new Set(a.extensions.map(e => e.toLowerCase().replace(/^\./, ''))); L = L.filter(f => s.has(ext(f.name))); }
-      if (a.under_path) L = L.filter(f => inside(f.p, a.under_path));
-      if (a.min_size_mb) L = L.filter(f => f.size >= a.min_size_mb * 1e6);
-      if (a.not_changed_for_days) L = L.filter(f => Date.now() - f.mtime > a.not_changed_for_days * 864e5);
-      if (a.changed_within_days) L = L.filter(f => Date.now() - f.mtime < a.changed_within_days * 864e5);
-      const so = a.sort || 'size';
-      L = [...L].sort((x, y) => so === 'oldest' ? x.mtime - y.mtime : so === 'newest' ? y.mtime - x.mtime : so === 'name' ? x.name.localeCompare(y.name) : y.size - x.size);
-      const total = L.reduce((s, f) => s + f.size, 0), lim = Math.min(200, a.limit || 50);
-      ctx.send('ai:files', { title: b.id, files: L.slice(0, 150).map(f => ({ p: f.p, name: f.name, size: f.size, mtime: f.mtime })), count: L.length, total });
-      return { total_count: L.length, total_size_mb: mb(total), files: filesOut(L.slice(0, lim)) };
+      const all = ctx.getIndex() || [], q = a.name_contains ? a.name_contains.toLowerCase() : null;
+      const exts = a.extensions && a.extensions.length ? new Set(a.extensions.map(e => e.toLowerCase().replace(/^\./, ''))) : null;
+      const now = Date.now(), so = a.sort || 'size', lim = Math.min(100, a.limit || 30), keepN = Math.max(lim, 150);
+      const better = so === 'oldest' ? (x, y) => x.mtime < y.mtime : so === 'newest' ? (x, y) => x.mtime > y.mtime : so === 'name' ? (x, y) => x.name.localeCompare(y.name) < 0 : (x, y) => x.size > y.size;
+      let top = [], count = 0, total = 0;
+      await slices(all, b.name, f => {
+        if (q && !f.name.toLowerCase().includes(q)) return;
+        if (exts && !exts.has(ext(f.name))) return;
+        if (a.under_path && !inside(f.p, a.under_path)) return;
+        if (a.min_size_mb && f.size < a.min_size_mb * 1e6) return;
+        if (a.not_changed_for_days && now - f.mtime <= a.not_changed_for_days * 864e5) return;
+        if (a.changed_within_days && now - f.mtime >= a.changed_within_days * 864e5) return;
+        count++; total += f.size;
+        if (top.length < keepN) { top.push(f); if (top.length === keepN) top.sort((x, y) => better(x, y) ? -1 : 1); }
+        else if (better(f, top[keepN - 1])) { let i = keepN - 1; while (i > 0 && better(f, top[i - 1])) i--; top.splice(i, 0, f); top.pop(); }
+      });
+      top.sort((x, y) => better(x, y) ? -1 : 1);
+      ctx.send('ai:files', { title: b.id, files: top.slice(0, 150).map(f => ({ p: f.p, name: f.name, size: f.size, mtime: f.mtime })), count, total });
+      return { total_count: count, total_size_mb: mb(total), files: filesOut(top.slice(0, lim)) };
     }
     if (b.name === 'summarize') {
-      let L = idx(); if (a.path) L = L.filter(f => inside(f.p, a.path));
-      const byExt = {}, byDir = {}; let old = 0, oldN = 0;
-      for (const f of L) {
+      const all = ctx.getIndex() || [], base0 = a.path ? path.resolve(a.path) : null, sep = path.sep;
+      const byExt = {}, byDir = {}; let old = 0, oldN = 0, n = 0, sum = 0; const yearAgo = Date.now() - 365 * 864e5;
+      await slices(all, b.name, f => {
+        if (base0 && !inside(f.p, base0)) return;
+        n++; sum += f.size;
         const e = ext(f.name) || '(none)'; byExt[e] = (byExt[e] || 0) + f.size;
-        const base = a.path ? path.resolve(a.path) : f.root; const rel = path.relative(base, f.p).split(path.sep); const top = rel.length > 1 ? path.join(base, rel[0]) : base;
+        const base = base0 || f.root || ''; let top = base;
+        if (base && f.p.length > base.length + 1) { const rest = f.p.slice(base.length).replace(/^[\\/]+/, ''); const cut = rest.search(/[\\/]/); if (cut > 0) top = path.join(base, rest.slice(0, cut)); }
         byDir[top] = (byDir[top] || 0) + f.size;
-        if (Date.now() - f.mtime > 365 * 864e5) { old += f.size; oldN++; }
-      }
+        if (f.mtime < yearAgo) { old += f.size; oldN++; }
+      });
       const top = o => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([k, v]) => ({ name: k, size_mb: mb(v) }));
-      return { files: L.length, total_size_mb: mb(L.reduce((s, f) => s + f.size, 0)), not_changed_for_a_year: { files: oldN, size_mb: mb(old) }, biggest_types: top(byExt), biggest_folders: top(byDir) };
+      void sep;
+      return { files: n, total_size_mb: mb(sum), not_changed_for_a_year: { files: oldN, size_mb: mb(old) }, biggest_types: top(byExt), biggest_folders: top(byDir) };
     }
     if (b.name === 'list_folder') {
       if (!ctx.canRead(a.path)) return { error: 'Outside scanned folders or private location' };
@@ -169,11 +195,11 @@ Rules:
   }
 
   async function run() {
-    busy = true; stopFlag = false; ctx.send('ai:busy', true);
+    const my = ++gen; busy = true; stopFlag = false; ctx.send('ai:busy', true);
     try {
-      for (let step = 0; step < 16 && !stopFlag; step++) {
+      for (let step = 0; step < 16 && !stopFlag && my === gen; step++) {
         const r = await call();
-        if (stopFlag) break;
+        if (stopFlag || my !== gen) return;
         conv.push({ role: 'assistant', content: r.content });
         for (const blk of r.content) if (blk.type === 'text' && blk.text.trim()) ctx.send('ai:msg', { text: blk.text });
         if (r.stop_reason !== 'tool_use') break;
@@ -181,21 +207,22 @@ Rules:
         for (const blk of r.content.filter(x => x.type === 'tool_use')) {
           ctx.send('ai:tool', { name: blk.name, input: blk.input });
           let out; try { out = await tool(blk); } catch (e) { out = { error: String(e.message || e) }; }
-          results.push({ type: 'tool_result', tool_use_id: blk.id, content: JSON.stringify(out).slice(0, 60000) });
+          if (my !== gen) return;
+          results.push({ type: 'tool_result', tool_use_id: blk.id, content: JSON.stringify(out).slice(0, 20000) });
         }
         conv.push({ role: 'user', content: results });
       }
     } catch (e) {
       // drop a dangling tool_use turn so the conversation stays valid
       const last = conv[conv.length - 1]; if (last && last.role === 'assistant' && Array.isArray(last.content) && last.content.some(c => c.type === 'tool_use')) conv.pop();
-      ctx.send('ai:error', { code: e.code || 'api', message: String(e.message || e) });
-    } finally { busy = false; ctx.send('ai:busy', false); }
+      if (my === gen && !stopFlag) ctx.send('ai:error', { code: e.code || 'api', message: String(e.message || e) });
+    } finally { if (my === gen) { busy = false; ctx.send('ai:busy', false); } }
   }
 
   return {
     async send(text) { if (busy) return false; conv.push({ role: 'user', content: text }); if (conv.length > 60) conv = conv.slice(-60); while (conv.length && (conv[0].role !== 'user' || typeof conv[0].content !== 'string')) conv.shift(); run(); return true; },
     answer(id, data) { const r = waiting.get(id); if (r) { waiting.delete(id); r(data); } },
-    reset() { stopFlag = true; for (const r of waiting.values()) r({ cancel: true }); waiting.clear(); conv = []; },
+    reset() { stopFlag = true; gen++; busy = false; ctx.send('ai:busy', false); if (abort) try { abort.abort(); } catch { } for (const r of waiting.values()) r({ cancel: true }); waiting.clear(); conv = []; },
     isBusy: () => busy
   };
 }

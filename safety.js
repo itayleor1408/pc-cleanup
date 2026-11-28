@@ -65,4 +65,4 @@ function createPolicy({ settings, userData, fixed = [], apps = () => [] }) {
   function inside(p) { return (settings().roots || []).some(r => within(p, r) && norm(p) !== norm(r)); }
   return { reason, owner, inside, userReason };
 }
-module.exports = { norm, within, appMarker, discoverApps, createPolicy, ps };
+module.exports = { norm, within, appMarker, discoverApps, createPolicy, ps, PROGRAM_NAMES };

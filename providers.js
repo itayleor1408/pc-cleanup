@@ -21,7 +21,7 @@ function messages(system, conv) {
   }
   return out;
 }
-async function request({ settings, key, system, conv, tools = [], fetchImpl = fetch }) {
+async function request({ settings, key, system, conv, tools = [], fetchImpl = fetch, signal = null }) {
   const { provider, model } = config(settings);
   if (provider !== 'ollama' && !key) throw new Error('Add your API key in Settings → AI');
   const url = { gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', openrouter: 'https://openrouter.ai/api/v1/chat/completions', ollama: 'http://127.0.0.1:11434/v1/chat/completions', claude: 'https://api.anthropic.com/v1/messages' }[provider];
@@ -35,7 +35,7 @@ async function request({ settings, key, system, conv, tools = [], fetchImpl = fe
     // Never add web plugins or a paid fallback model.
     if (provider === 'openrouter') body.provider = { require_parameters: !!tools.length };
   }
-  const r = await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
+  const r = await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(90000)]) : AbortSignal.timeout(90000) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(r.status === 429 ? 'Free quota or rate limit reached. Try later; no paid fallback was used.' : String(j.error?.message || `Provider returned HTTP ${r.status}`).slice(0, 500));
   if (provider === 'claude') return j;
