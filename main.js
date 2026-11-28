@@ -141,6 +141,7 @@ ipcMain.handle('library:query', async (_e, o = {}) => {
   if (o.under) list = list.filter(f => within(f.p, o.under));
   if (o.type) { const types = { video: /\.(mp4|mov|mxf|mkv|avi|braw|r3d)$/i, image: /\.(jpg|jpeg|png|psd|exr|heic|tiff?)$/i, audio: /\.(wav|mp3|aiff?|flac|m4a)$/i, software: /\.(exe|dll|msi|msix|sys)$/i, project: /\.(prproj|aep|blend|drp)$/i, archive: /\.(zip|7z|rar|iso)$/i }; if (types[o.type]) list = list.filter(f => types[o.type].test(f.name)); }
   if (Number(o.minMB) > 0) list = list.filter(f => f.size >= Number(o.minMB) * 1e6);
+  if (o.hideProtected) list = list.filter(f => !policy.reason(f.p, { descendants: !!f.isDir }));
   list = [...list].sort((a, b) => o.sort === 'name' ? a.name.localeCompare(b.name) : o.sort === 'newest' ? b.mtime - a.mtime : o.sort === 'oldest' ? a.mtime - b.mtime : b.size - a.size);
   const offset = Math.max(0, Number(o.offset) || 0), limit = Math.min(200, Math.max(1, Number(o.limit) || 100));
   return { total: list.length, bytes: list.reduce((n, f) => n + f.size, 0), items: await require('./allocated').allocation(list.slice(offset, offset + limit).map(decorated)) };

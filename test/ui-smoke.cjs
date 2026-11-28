@@ -55,6 +55,11 @@ app.whenReady().then(async () => {
     await wait(() => js('!!document.querySelector("#big .bigi")'), 'files list again');
     const prot = await js(`(()=>{const s=[...document.querySelectorAll('#big .bigi .small')].find(x=>x.textContent.includes('Protected'));if(!s)return null;const a=s.querySelector('svg').getBoundingClientRect(),b=s.getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<4&&b.height<24})()`);
     assert.equal(prot, true, 'shield and Protected are on one line');
+    await js(`document.getElementById('bigH').click()`);
+    await wait(() => js('!!document.querySelector("#bigH.on") && ![...document.querySelectorAll("#big .bigi")].some(r=>r.textContent.includes("keep-me.txt"))'), 'hide protected');
+    assert.equal((await js('window.api.getSettings()')).bigHide, true, 'choice is remembered');
+    await shot('classic-hide-protected');
+    await js(`document.getElementById('bigH').click()`); await wait(() => js('[...document.querySelectorAll("#big .bigi")].some(r=>r.textContent.includes("keep-me.txt"))'), 'show protected again');
     // why-is-this-here (local explanation, no AI)
     await js(`document.querySelector('#big [data-bw="0"]').click()`);
     await wait(() => js('!!document.querySelector("#whyB .notice")'), 'local explanation');
