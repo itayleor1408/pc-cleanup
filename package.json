@@ -41,7 +41,8 @@
       "dropzone.js",
       "renderer/**/*",
       "build/icon.png",
-      "package.json"
+      "package.json",
+      "recycle.js"
     ],
     "asarUnpack": [
       "scanner.js"

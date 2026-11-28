@@ -7,6 +7,8 @@ const { scanCaches, clearCache, cancelClear } = require('./caches');
 const { createAI } = require('./ai');
 const { createDropzone } = require('./dropzone');
 const { safeStorage } = require('electron');
+const RB = require('./recycle');
+const toRecycle = () => (readJSON(SETTINGS(), {}).removeTo || 'recycle') === 'recycle';
 let INDEX = [], DIRS = [];
 
 // crash log, so problems on a user's PC can be found
@@ -177,6 +179,11 @@ function destFor(key) {
 
 /* ---------- actions: quarantine, move, undo ---------- */
 ipcMain.handle('act:apply', async (_e, { action, paths, dest }) => {
+  if (action === 'quarantine' && toRecycle()) {
+    const ok = [], skipped = [], sizes = {};
+    for (const src of paths) { if (!fs.existsSync(src)) { skipped.push({ p: src, reason: 'missing' }); continue; } if (isProtected(src) || !insideRoots(src)) { skipped.push({ p: src, reason: 'protected' }); continue; } try { const st = await fsp.stat(src); sizes[src] = st.isDirectory() ? 0 : st.size; } catch { } ok.push(src); }
+    const r = await RB.recycle(ok, sizes); return { done: r.done, skipped: [...skipped, ...r.skipped] };
+  }
   const done = [], skipped = [];
   const manifest = readJSON(MANIFEST(), []);
   const day = new Date().toISOString().slice(0, 10);
@@ -210,12 +217,28 @@ ipcMain.handle('act:rename', async (_e, items) => {
   }
   return { done, skipped };
 });
+ipcMain.handle('act:purge', async (_e, done, labels) => {
+  const items = (done || []).filter(d => d.to && !d.mk && fs.existsSync(d.to) && (d.rb || d.to.startsWith(QDIR())));
+  if (!items.length) return { removed: 0, none: true };
+  const size = items.reduce((a, d) => a + (d.size || 0), 0);
+  const r = await dialog.showMessageBox(win, { type: 'warning', buttons: [labels.del, labels.cancel], defaultId: 1, cancelId: 1, title: labels.title, message: labels.msg.replace('{n}', items.length).replace('{s}', (size / 1e6).toFixed(1) + ' MB'), detail: labels.detail });
+  if (r.response !== 0) return { removed: 0 };
+  let removed = 0; const manifest = readJSON(MANIFEST(), []);
+  for (const d of items) { try { if (d.rb) { if (await RB.purge(d)) removed++; } else { await fsp.rm(path.dirname(d.to), { recursive: true, force: true }); removed++; const i = manifest.findIndex(m => m.to === d.to); if (i >= 0) manifest.splice(i, 1); } } catch { } }
+  writeJSON(MANIFEST(), manifest); return { removed };
+});
+ipcMain.handle('q:toRecycle', async () => {
+  const m = readJSON(MANIFEST(), []); let moved = 0; const keep = [];
+  for (const x of m) { try { if (fs.existsSync(x.to)) { await shell.trashItem(x.to); moved++; try { const parent = path.dirname(x.to); if (!(await fsp.readdir(parent)).length) await fsp.rmdir(parent); } catch { } } } catch { keep.push(x); } }
+  writeJSON(MANIFEST(), keep); return moved;
+});
 ipcMain.handle('cache:clear', async (_e, id, closeFirst) => clearCache(id, !!closeFirst, p => send('cache:progress', p)));
 ipcMain.handle('cache:cancel', () => cancelClear());
 ipcMain.handle('act:undo', async (_e, done) => {
   let ok = 0; const manifest = readJSON(MANIFEST(), []);
   for (const d of [...(done || [])].reverse()) {
     if (d.mk) { try { if (!(await fsp.readdir(d.mk)).length) { await fsp.rmdir(d.mk); ok++; } } catch { } continue; }
+    if (d.rb) { try { if (await RB.restore(d)) ok++; } catch { } continue; }
     try {
       if (!fs.existsSync(d.to)) continue;
       const back = freeName(d.from);
@@ -265,6 +288,8 @@ async function runSteps(steps) {
       } else if (s.action === 'rename') {
         const nn = String(s.new_name || '').replace(/[\\/:*?"<>|]/g, '_').trim(); if (!nn) { failed.push({ path: s.path, reason: 'bad name' }); continue; }
         to = freeName(path.join(path.dirname(src), nn));
+      } else if (s.action === 'quarantine' && toRecycle()) {
+        const r = await RB.recycle([src], { [src]: size }); if (r.done.length) done.push(r.done[0]); else failed.push({ path: s.path, reason: 'in use or locked' }); continue;
       } else if (s.action === 'quarantine') {
         to = path.join(QDIR(), day, Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path.basename(src));
       } else { failed.push({ path: s.path, reason: 'unknown action' }); continue; }
