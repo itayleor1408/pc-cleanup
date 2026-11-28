@@ -16,6 +16,12 @@ process.on('uncaughtException', e => log('uncaught', e));
 process.on('unhandledRejection', e => log('unhandled', e));
 log('start', app.getVersion(), process.platform, process.versions.electron);
 if (!app.requestSingleInstanceLock()) { log('second instance, quitting'); app.quit(); }
+// If the graphics driver failed last time, start without GPU acceleration.
+try { const st = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8')); if (st.noGpu) { app.disableHardwareAcceleration(); log('gpu disabled by fallback'); } } catch { }
+app.on('child-process-gone', (_e, d) => {
+  log('child gone', d.type, d.reason, d.exitCode);
+  if (d.type === 'GPU' && d.reason !== 'clean-exit') { try { const f = path.join(app.getPath('userData'), 'settings.json'); const st = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}; if (!st.noGpu) { st.noGpu = true; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(st)); app.relaunch(); app.exit(0); } } catch (e) { log(e); } }
+});
 
 let win = null, worker = null, updater = null, away = false;
 const UD = () => app.getPath('userData');
@@ -28,6 +34,7 @@ function writeJSON(f, o) { fs.mkdirSync(path.dirname(f), { recursive: true }); c
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
 
 function createWindow() {
+  log('creating window');
   win = new BrowserWindow({
     width: 1240, height: 820, minWidth: 760, minHeight: 600, backgroundColor: '#0e1011', show: false,
     title: 'PC Cleanup', icon: path.join(__dirname, 'build', 'icon.png'),
@@ -36,13 +43,17 @@ function createWindow() {
   });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
+  const reveal = why => { if (win && !win.isDestroyed() && !win.isVisible()) { log('show window:', why); win.show(); win.focus(); } };
+  win.once('ready-to-show', () => reveal('ready'));
+  setTimeout(() => reveal('timeout fallback'), 2500);
+  win.webContents.on('did-fail-load', (_e, code, desc) => log('load failed', code, desc));
+  win.webContents.on('render-process-gone', (_e, d) => { log('renderer gone', d.reason); if (d.reason !== 'clean-exit' && win && !win.isDestroyed()) win.reload(); });
   win.on('focus', () => { if (away) { away = false; send('app:back'); } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', e => e.preventDefault());
 }
 
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('second-instance', () => { log('second-instance'); if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } else if (app.isReady()) createWindow(); });
 app.whenReady().then(() => { createWindow(); setupUpdater(); if (readJSON(SETTINGS(), {}).dropzone) DZ().open(); });
 app.on('window-all-closed', () => app.quit());
 
