@@ -108,3 +108,11 @@
 .ctxp{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);background:var(--panel2);border-radius:99px;padding:4px 10px;justify-self:start;max-width:100%;overflow:hidden;white-space:nowrap}.ctxp span{overflow:hidden;text-overflow:ellipsis}
 .mic{width:40px;height:40px;border-radius:12px;border:0;background:none;color:var(--mute)}.mic:hover{color:var(--ink);background:var(--panel2)}.mic.rec{color:#fff;background:var(--bad);animation:pulse 1.4s infinite}
 .cin textarea{overflow:hidden}
+.alist{display:grid;gap:6px}
+.arow{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer;transition:border-color .15s,transform .15s}
+.arow:hover:not([disabled]){border-color:var(--acc);transform:translateY(-1px)}
+.arow .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);color:var(--acc)}
+.arow.done{opacity:.55;cursor:default}.arow.done .ti{color:var(--ok)}
+.arow.all{border-style:dashed}
+.orf{margin-top:14px}.orf summary{cursor:pointer;padding:4px 0}
+button.mt{font:inherit;color:inherit;text-align:start;cursor:pointer}button.mt[disabled]{cursor:default}

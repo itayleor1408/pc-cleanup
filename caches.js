@@ -66,7 +66,7 @@ async function scanCaches() {
     if (total < 30e6) continue;
     const running = def.proc.find(n => procs.has(n));
     ALLOWED.set(def.id, def);
-    out.push({ k: 'cache', root: 'caches', cacheId: def.id, app: def.app, tier: def.tier || 'ok', running: running ? def.app : null, items });
+    out.push({ k: 'cache', root: 'caches', area: 'caches', cacheId: def.id, app: def.app, tier: def.tier || 'ok', running: running ? def.app : null, items });
   }
   return out;
 }

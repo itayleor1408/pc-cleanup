@@ -70,7 +70,7 @@ ipcMain.handle('folders:defaults', () => {
 });
 ipcMain.handle('folders:pick', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'multiSelections'] });
-  return r.canceled ? [] : r.filePaths.filter(p => !isProtected(p));
+  return r.canceled ? [] : r.filePaths.filter(p => !isSystem(p));
 });
 ipcMain.handle('drives', async () => {
   const out = [];
@@ -85,9 +85,9 @@ ipcMain.handle('drives', async () => {
 function workerPath() { return path.join(__dirname, 'scanner.js').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep); }
 ipcMain.handle('scan:start', (_e, roots) => {
   if (worker) { try { worker.terminate(); } catch { } }
-  let safe = [...new Set((roots || []).map(r => path.resolve(r)))].filter(r => fs.existsSync(r) && !isProtected(r));
+  let safe = [...new Set((roots || []).map(r => path.resolve(r)))].filter(r => fs.existsSync(r) && !isSystem(r));
   safe = safe.filter(r => !safe.some(o => o !== r && r.toLowerCase().startsWith(o.toLowerCase() + path.sep))); // skip folders already inside another chosen folder
-  worker = new Worker(workerPath(), { workerData: { roots: safe } });
+  worker = new Worker(workerPath(), { workerData: { roots: safe, home: os.homedir() } });
   const w = worker; w.on('message', async m => {
     if (m.type === 'progress') { send('scan:progress', m); return; }
     w.terminate(); if (worker === w) worker = null;
@@ -138,18 +138,26 @@ ipcMain.handle('file:open', async (_e, p) => { away = true; const r = await shel
 ipcMain.handle('file:show', (_e, p) => { away = true; shell.showItemInFolder(p); return true; });
 
 /* ---------- safety ---------- */
-function isProtected(p) {
+function isSystem(p) {
   const n = path.resolve(p).toLowerCase();
   const sys = [process.env.SystemRoot, process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.ProgramData, process.env.APPDATA, process.env.LOCALAPPDATA, UD()]
     .filter(Boolean).map(x => path.resolve(x).toLowerCase());
-  if (path.parse(n).root === n) return true;
-  if (/^[a-z]:\\?$/.test(n)) return true;
   return sys.some(s => n === s || n.startsWith(s + path.sep));
+}
+// Places that may be scanned but never moved or removed themselves (their contents can be).
+function isProtected(p) {
+  const n = path.resolve(p).toLowerCase();
+  if (isSystem(p)) return true;
+  if (path.parse(n).root === n || /^[a-z]:\\?$/.test(n)) return true;
+  const home = path.resolve(os.homedir()).toLowerCase();
+  const fixed = [home, path.dirname(home)];
+  for (const k of ['desktop', 'documents', 'downloads', 'pictures', 'videos', 'music']) { try { fixed.push(path.resolve(app.getPath(k)).toLowerCase()); } catch { } }
+  return fixed.includes(n);
 }
 function insideRoots(p) {
   const roots = (readJSON(SETTINGS(), {}).roots || []).map(r => path.resolve(r).toLowerCase());
   const n = path.resolve(p).toLowerCase();
-  return roots.some(r => n.startsWith(r + path.sep));
+  return roots.some(r => n.startsWith(r.endsWith(path.sep) ? r : r + path.sep));
 }
 function freeName(p) { if (!fs.existsSync(p)) return p; const d = path.dirname(p), e = path.extname(p), b = path.basename(p, e); for (let i = 2; ; i++) { const q = path.join(d, `${b} (${i})${e}`); if (!fs.existsSync(q)) return q; } }
 async function movePath(src, dst) {

@@ -40,7 +40,7 @@ async function refinePhotos(cards, onProgress) {
       cl.forEach(x => { x.blurry = x.sharp < maxSharp * 0.35; x.score = (x.sharp / maxSharp) * (1 + Math.log2((x.w * x.h) / 1e6 + 1)); delete x.bits; });
       let win = 0; cl.forEach((x, i) => { if (x.score > cl[win].score) win = i; });
       cl.forEach(x => delete x.score);
-      out.push({ k: 'photos', root: c.root, items: cl, win: [win] });
+      out.push({ k: 'photos', root: c.root, area: c.area, items: cl, win: [win] });
     }
   }
   return out;

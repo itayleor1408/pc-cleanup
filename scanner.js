@@ -8,8 +8,8 @@ parentPort.on('message', m => { if (m === 'pause') paused = true; if (m === 'res
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function gate() { while (paused && !cancelled) await sleep(120); if (cancelled) throw new Error('cancelled'); }
 
-const SKIP_DIRS = new Set(['node_modules', '.git', '$recycle.bin', 'system volume information', 'appdata', 'windows', 'program files', 'program files (x86)', 'programdata', '__pycache__', 'pc cleanup']);
-const JUNK = new Set(['desktop.ini', 'thumbs.db', '.ds_store']);
+const SKIP_DIRS = new Set(['node_modules', '.git', '$recycle.bin', 'system volume information', 'appdata', 'windows', 'windows.old', 'program files', 'program files (x86)', 'programdata', '__pycache__', 'pc cleanup', 'recovery', 'perflogs', 'config.msi', 'msocache', 'onedrivetemp', 'windowsapps', 'xboxgames', 'steamapps', 'epic games', 'riot games', 'default', 'default user', 'all users']);
+const JUNK = new Set(['desktop.ini', 'thumbs.db', '.ds_store', 'pagefile.sys', 'hiberfil.sys', 'swapfile.sys', 'dumpstack.log', 'dumpstack.log.tmp', 'ntuser.dat', 'ntuser.ini', 'bootmgr', 'bootnxt']);
 const IMG_AUD = new Set(['jpg', 'jpeg', 'png', 'heic', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'raw', 'cr2', 'cr3', 'mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg']);
 const INSTALLERS = new Set(['exe', 'msi', 'msix', 'appx']);
 const ARCHIVES = new Set(['zip', 'rar', '7z']);
@@ -21,6 +21,13 @@ function post(extra, force) {
   const n = Date.now(); if (!force && n - lastPost < 120) return; lastPost = n;
   parentPort.postMessage({ type: 'progress', stage, found, bytes, ...extra });
 }
+const HOME = workerData.home || '', HOMEL = HOME.toLowerCase();
+function areaOf(p) {
+  const lp = p.toLowerCase();
+  if (HOMEL && lp.startsWith(HOMEL + path.sep)) { const rest = p.slice(HOME.length + 1).split(path.sep); return rest.length > 1 ? path.join(HOME, rest[0]) : HOME; }
+  const root = path.parse(p).root; const rest = p.slice(root.length).split(path.sep).filter(Boolean);
+  return rest.length > 1 ? path.join(root, rest[0]) : root;
+}
 const ext = n => { const m = /\.([a-z0-9]+)$/i.exec(n); return m ? m[1].toLowerCase() : ''; };
 
 async function walk(root) {
@@ -30,19 +37,23 @@ async function walk(root) {
     const [d, depth] = stack.pop();
     let ents; try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch { continue; }
     const rec = { p: d, root, depth, children: 0 }; dirs.push(rec);
+    const toStat = [];
     for (const e of ents) {
       const p = path.join(d, e.name), low = e.name.toLowerCase();
       if (e.isSymbolicLink()) continue; // never follow links or junctions
       if (e.isDirectory()) {
         if (SKIP_DIRS.has(low) || e.name.startsWith('.') || e.name.startsWith('$')) continue;
-        rec.children++; if (depth < 12) stack.push([p, depth + 1]); continue;
+        rec.children++; if (depth < 14) stack.push([p, depth + 1]); continue;
       }
       if (!e.isFile()) continue;
       rec.children++;
       if (JUNK.has(low) || e.name.startsWith('~$')) continue;
-      let st; try { st = await fsp.stat(p); } catch { continue; }
-      files.push({ p, name: e.name, size: st.size, mtime: st.mtimeMs, dir: d, root, depth: depth + 1 });
-      found++; bytes += st.size; post({ cur: d });
+      toStat.push([p, e.name]);
+    }
+    for (let i = 0; i < toStat.length; i += 48) {
+      const sts = await Promise.all(toStat.slice(i, i + 48).map(([p]) => fsp.stat(p).catch(() => null)));
+      sts.forEach((st, j) => { if (!st) return; const [p, name] = toStat[i + j]; files.push({ p, name, size: st.size, mtime: st.mtimeMs, dir: d, root, depth: depth + 1 }); found++; bytes += st.size; });
+      post({ cur: d });
     }
   }
 }
@@ -172,9 +183,22 @@ function normName(n, isDir) {
   return b.length >= 3 ? b + '|' + e : '';
 }
 
+let TREE = null;
+function tree() {
+  if (TREE) return TREE;
+  const filesIn = new Map(), subdirs = new Map();
+  for (const f of files) { const k = f.dir; const a = filesIn.get(k); a ? a.push(f) : filesIn.set(k, [f]); }
+  for (const d of dirs) { const parent = path.dirname(d.p); const a = subdirs.get(parent); a ? a.push(d.p) : subdirs.set(parent, [d.p]); }
+  return (TREE = { filesIn, subdirs });
+}
 function deepStats(dirPath) {
-  const pre = dirPath + path.sep; let count = 0, size = 0, mtime = 0; const rel = new Set();
-  for (const f of files) if (f.p.startsWith(pre)) { count++; size += f.size; if (f.mtime > mtime) mtime = f.mtime; if (rel.size < 5000) rel.add(f.p.slice(pre.length).toLowerCase() + '|' + f.size); }
+  const { filesIn, subdirs } = tree(); let count = 0, size = 0, mtime = 0; const rel = new Set(); const pre = dirPath + path.sep;
+  const stack = [dirPath];
+  while (stack.length) {
+    const d = stack.pop();
+    for (const f of filesIn.get(d) || []) { count++; size += f.size; if (f.mtime > mtime) mtime = f.mtime; if (rel.size < 5000) rel.add(f.p.slice(pre.length).toLowerCase() + '|' + f.size); }
+    for (const sd of subdirs.get(d) || []) stack.push(sd);
+  }
   return { count, size, mtime, rel };
 }
 
@@ -190,7 +214,7 @@ function buildCards(dupSets) {
     used.add(keep.p);
     for (const f of sorted.slice(1)) { dupItems.push(item(f, { keeper: keep.p, root: f.root })); used.add(f.p); }
   }
-  const byRoot = (arr) => arr.reduce((m, x) => { (m[x.root] = m[x.root] || []).push(x); return m; }, {});
+  const byRoot = (arr) => arr.reduce((m, x) => { const a = areaOf(x.p); (m[a] = m[a] || []).push(x); return m; }, {});
   for (const [root, arr] of Object.entries(byRoot(dupItems))) cards.push({ k: 'dups', root, items: arr.sort((a, b) => b.size - a.size) });
 
   // 2. empty files and folders
@@ -268,12 +292,21 @@ function buildCards(dupSets) {
   }
   cards.push(...singles);
 
-  // 6. everything else at the top of each chosen folder, biggest first
-  const rest = files.filter(f => !used.has(f.p) && f.depth === 1).sort((a, b) => b.size - a.size).slice(0, 400);
-  for (const f of rest) cards.push({ k: 'file', reason: 'single', root: f.root, items: [item(f)] });
-  const topDirs = dirs.filter(d => d.depth === 1 && d.children > 0 && !used.has(d.p));
-  for (const d of topDirs.slice(0, 150)) { const s = deepStats(d.p); delete s.rel; cards.push({ k: 'file', reason: 'folder', root: d.root, items: [{ p: d.p, name: path.basename(d.p), isDir: true, size: s.size, mtime: s.mtime, count: s.count }] }); }
+  // 6. everything else, folder by folder: files sitting directly in each area, and the area's subfolders
+  const perArea = {};
+  for (const f of files) { if (used.has(f.p)) continue; const a = areaOf(f.p); if (f.dir.toLowerCase() !== a.toLowerCase()) continue; (perArea[a] = perArea[a] || []).push(f); }
+  for (const arr of Object.values(perArea)) for (const f of arr.sort((a, b) => b.size - a.size).slice(0, 300)) cards.push({ k: 'file', reason: 'single', root: f.root, items: [item(f)] });
+  const folderCards = {};
+  for (const d of dirs) {
+    if (d.children === 0 || used.has(d.p)) continue;
+    const parent = path.dirname(d.p), a = areaOf(d.p);
+    if (parent.toLowerCase() !== a.toLowerCase()) continue;
+    if (a === path.parse(a).root || a.toLowerCase() === HOMEL || /^users$/i.test(path.basename(a))) continue;
+    (folderCards[a] = folderCards[a] || []).push(d);
+  }
+  for (const arr of Object.values(folderCards)) for (const d of arr.slice(0, 150)) { const s = deepStats(d.p); delete s.rel; cards.push({ k: 'file', reason: 'folder', root: d.root, items: [{ p: d.p, name: path.basename(d.p), isDir: true, size: s.size, mtime: s.mtime, count: s.count }] }); }
 
+  cards.forEach(c => { c.area = areaOf(c.items[0].p); });
   cards.forEach((c, i) => { c.id = 'c' + i; });
   return cards;
 }
