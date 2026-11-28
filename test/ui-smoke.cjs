@@ -46,6 +46,15 @@ app.whenReady().then(async () => {
     await wait(() => js('!!document.querySelector("#big .bigi")'), 'largest files list');
     assert.ok((await js('document.querySelector("#big .bigi b").textContent')).includes('big-video.mov'), 'biggest file first');
     await shot('classic-largest-files');
+    await js(`document.querySelector('#big [data-bk="mode"] [data-i="1"]').click()`);
+    await wait(() => js('!!document.querySelector("#big .bigi")'), 'folders list');
+    assert.ok(await js('!!document.querySelector("#big .bigi .fti svg")'), 'folders show a folder icon, not a Windows drive icon');
+    assert.ok(await js('[...document.querySelectorAll("#big .bigi")].every(r=>!r.querySelector(".fti img"))'), 'no system icon images on folder rows');
+    await shot('classic-largest-folders');
+    await js(`document.querySelector('#big [data-bk="mode"] [data-i="0"]').click()`);
+    await wait(() => js('!!document.querySelector("#big .bigi")'), 'files list again');
+    const prot = await js(`(()=>{const s=[...document.querySelectorAll('#big .bigi .small')].find(x=>x.textContent.includes('Protected'));if(!s)return null;const a=s.querySelector('svg').getBoundingClientRect(),b=s.getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<4&&b.height<24})()`);
+    assert.equal(prot, true, 'shield and Protected are on one line');
     // why-is-this-here (local explanation, no AI)
     await js(`document.querySelector('#big [data-bw="0"]').click()`);
     await wait(() => js('!!document.querySelector("#whyB .notice")'), 'local explanation');

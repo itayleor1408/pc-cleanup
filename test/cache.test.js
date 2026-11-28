@@ -27,3 +27,39 @@ test('newly protected and modified cache files survive an already prepared clean
   const f = fixture(); await f.api.scanCaches(); const a = path.join(f.sub, 'f0'), b = path.join(f.sub, 'f1'); f.protect(a); f.change(b);
   const r = await f.api.clear('temp'); assert.equal(r.skipped, 2); assert.ok(!f.unlinked.includes(a)); assert.ok(!f.unlinked.includes(b));
 });
+
+// Edge "startup boost" relaunches msedge.exe right after it is closed. The classic "close & clear"
+// button must keep working and must never leave the progress window waiting forever.
+function edgeFixture({ relaunch = 1 } = {}) {
+  const L = path.resolve('VIRTUAL', 'Local'), cache = path.join(L, 'Microsoft', 'Edge', 'User Data', 'Default', 'Cache');
+  let running = true, relaunches = relaunch, deleted = 0;
+  const file = name => ({ name, isSymbolicLink: () => false, isDirectory: () => false });
+  const mock = {
+    readdirSync: p => p === path.join(L, 'Microsoft', 'Edge', 'User Data') ? ['Default'] : [],
+    promises: {
+      readdir: async p => p === cache ? Array.from({ length: 60 }, (_, i) => file('c' + i)) : [],
+      lstat: async p => ({ isSymbolicLink: () => false, isDirectory: () => !/^c\d+$/.test(path.basename(p)), isFile: () => /^c\d+$/.test(path.basename(p)), size: 1000, mtimeMs: 1, ino: 1 }),
+      unlink: async () => { deleted++; if (deleted === 30 && relaunches-- > 0) running = true; }, rmdir: async () => {}
+    }
+  };
+  const cp = { execFile(cmd, args, opts, cb) { cb = cb || opts; if (cmd === 'tasklist') return cb(null, running ? '"msedge.exe","1"\r\n' : '"explorer.exe","2"\r\n'); if (cmd === 'taskkill') { running = relaunch === Infinity; return cb(null); } cb(null, ''); } };
+  const context = { module: { exports: {} }, require: n => n === 'fs' ? mock : n === 'child_process' ? cp : require(n), process: { platform: 'win32', env: { LOCALAPPDATA: L, APPDATA: path.resolve('VIRTUAL', 'Roaming') } }, setTimeout: (f) => setImmediate(f), setImmediate, Date, Promise, JSON, Map, Set, String, Number, Math, Array, Object, Error, Buffer };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../caches.js'), 'utf8'), context);
+  const api = context.module.exports; api.setPolicy({ reason: () => null });
+  return { api, deleted: () => deleted };
+}
+test('close & clear finishes when Edge relaunches itself mid-way', async () => {
+  const f = edgeFixture({ relaunch: 1 }); await f.api.scanCaches();
+  const r = await f.api.clearCache('edge', true);
+  assert.equal(r.error, undefined); assert.equal(r.running, undefined); assert.equal(f.deleted(), 60); assert.equal(r.freed, 60000);
+});
+test('close & clear never throws or hangs when Edge keeps coming back', async () => {
+  const f = edgeFixture({ relaunch: Infinity }); await f.api.scanCaches();
+  const r = await f.api.clearCache('edge', true);
+  assert.equal(r.running, 'Microsoft Edge'); assert.equal(f.deleted(), 0);
+});
+test('a cache that is not running clears without closing anything', async () => {
+  const f = edgeFixture({ relaunch: 0 }); await f.api.scanCaches();
+  const r = await f.api.clearCache('edge', false);
+  assert.equal(r.running, 'Microsoft Edge'); // still open and the user did not choose close & clear
+});

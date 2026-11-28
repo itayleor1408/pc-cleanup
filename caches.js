@@ -71,6 +71,7 @@ async function scanCaches() {
   }
   plans = next; return out;
 }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 function cancelClear() { cancelFlag = true; }
 function taskkill(n, force) { return new Promise(r => require('child_process').execFile('taskkill', ['/IM', n, ...(force ? ['/F'] : []), '/T'], { windowsHide: true }, () => r())); }
 async function closeApp(def) {
@@ -80,27 +81,32 @@ async function closeApp(def) {
   for (const n of def.proc) await taskkill(n, true);
   await sleep(800); const p = await runningProcs(); return !!p && !def.proc.some(n => p.has(n));
 }
-// Old one-button flow: optionally close the app, then clear. Returns the v0.5 result shape.
+// Old one-button flow: optionally close the app, then clear. Never throws: always returns the v0.5 result shape,
+// so the progress window can close. Browsers like Edge relaunch background processes ("startup boost"),
+// so when the user chose "close & clear" we close again if it comes back mid-way, and stop safely if it keeps returning.
 async function clearCache(id, closeFirst, onProgress = () => {}) {
-  let plan = plans.get(id);
-  if (!plan) { await scanCaches(); plan = plans.get(id); }
-  if (!plan) return { freed: 0, skipped: 0, error: 'unknown' };
-  const procs = await runningProcs();
-  if (!procs || plan.def.proc.some(n => procs.has(n))) {
-    if (!closeFirst || !plan.def.closable) return { freed: 0, skipped: 0, running: plan.def.app };
-    if (!await closeApp(plan.def)) return { freed: 0, skipped: 0, running: plan.def.app };
-  }
-  return clear(id, onProgress);
+  try {
+    let plan = plans.get(id);
+    if (!plan) { await scanCaches(); plan = plans.get(id); }
+    if (!plan) return { freed: 0, skipped: 0, error: 'unknown' };
+    const procs = await runningProcs();
+    if (!procs || plan.def.proc.some(n => procs.has(n))) {
+      if (!closeFirst || !plan.def.closable) return { freed: 0, skipped: 0, running: plan.def.app };
+      onProgress({ phase: 'closing', app: plan.def.app });
+      if (!await closeApp(plan.def)) return { freed: 0, skipped: 0, running: plan.def.app };
+    }
+    return await clear(id, onProgress, closeFirst && plan.def.closable ? () => closeApp(plan.def) : null);
+  } catch (e) { return { freed: 0, skipped: 0, error: String(e.message || e) }; }
 }
-async function clear(id, onProgress = () => {}) {
+async function clear(id, onProgress = () => {}, reclose = null) {
   if (clearing) throw new Error('Another cache cleanup is running');
   const plan = plans.get(id); if (!plan) throw new Error('Rescan caches first');
   clearing = true; cancelFlag = false; let freed = 0, skipped = 0, done = 0, lastProgress = 0;
   try {
-    let procs = await runningProcs(); if (!procs || plan.def.proc.some(n => procs.has(n))) throw new Error('Close the owning application first. Process checks must succeed.');
+    let procs = await runningProcs(); if (!procs || plan.def.proc.some(n => procs.has(n))) { if (!reclose || !await reclose()) return { freed: 0, skipped: 0, running: plan.app }; }
     for (const item of plan.files) {
       if (cancelFlag) break;
-      if (done % 24 === 0) { procs = await runningProcs(); if (!procs || plan.def.proc.some(n => procs.has(n))) { skipped += plan.files.length - done; break; } }
+      if (done % 24 === 0) { procs = await runningProcs(); if (!procs || plan.def.proc.some(n => procs.has(n))) { if (!reclose || !await reclose()) { skipped += plan.files.length - done; break; } } }
       try {
         const st = await fsp.lstat(item.p);
         if (st.isSymbolicLink() || !st.isFile() || !await noLinks(path.dirname(item.p)) || policy.reason(item.p, { cache: true }) || st.size !== item.size || st.mtimeMs !== item.mtime || String(st.ino) !== item.ino) { skipped++; }

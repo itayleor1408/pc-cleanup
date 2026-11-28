@@ -193,6 +193,7 @@ const knownPath = p => typeof p === 'string' && [...INDEX, ...DIRS].some(f => no
 const iconCache = new Map();
 ipcMain.handle('file:icon', async (_e, p, big) => {
   let isDir = false; try { isDir = fs.statSync(p).isDirectory(); } catch { }
+  if (isDir) return 'folder'; // drawn by the app; Windows returns drive icons for roots, which leaked onto every folder
   const e = path.extname(p).toLowerCase();
   const key = (isDir ? '<dir>' : ['.exe', '.lnk', '.ico', '.url', '.msi', ''].includes(e) ? p : e) + (big ? 'L' : 'S');
   if (iconCache.has(key)) return iconCache.get(key);
@@ -200,6 +201,7 @@ ipcMain.handle('file:icon', async (_e, p, big) => {
 });
 ipcMain.handle('file:thumb', async (_e, p, w) => {
   if (!knownPath(p)) return null;
+  try { if (fs.statSync(p).isDirectory()) return null; } catch { return null; } // folders use the app's folder icon
   try { const img = await nativeImage.createThumbnailFromPath(p, { width: Math.min(1200, Math.max(1, Number(w) || 200)), height: Math.min(1200, Math.max(1, Number(w) || 200)) }); return img.isEmpty() ? null : img.toDataURL(); } catch { return null; }
 });
 ipcMain.handle('file:text', async (_e, p) => {
