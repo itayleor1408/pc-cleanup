@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'">
+<title>PC Cleanup</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<div class="drag"></div>
+<div class="app" id="app">
+  <nav class="rail" id="rail"></nav>
+  <main>
+    <section class="view" id="home"></section>
+    <section class="view" id="scan"></section>
+    <section class="view" id="play"></section>
+    <section class="view" id="history"></section>
+    <section class="view" id="settings"></section>
+  </main>
+</div>
+<div class="sheet" id="sheet"><div class="sbox" id="sbox"></div></div>
+<div class="cmp" id="cmp" role="dialog" aria-modal="true"><div class="cmpb"><div class="cmph" id="cmph"></div><div class="cmpv"><button class="ibtn navb" id="cmpp" aria-label="Previous"></button><div class="cmpbig" id="cmpbig"></div><button class="ibtn navb" id="cmpn" aria-label="Next"></button></div><div class="cmpi" id="cmpi"></div><div class="strip" id="strip"></div></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tact" class="tact"></button><button id="tund" aria-label="Undo"></button></div>
+<canvas id="fx"></canvas>
+<script src="app.js"></script>
+</body>
+</html>
