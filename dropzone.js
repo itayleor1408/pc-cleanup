@@ -40,7 +40,7 @@ function createDropzone({ preload, html, readSettings, writeSettings, moveFiles,
   function expand(on) {
     if (!win) return;
     if (on) { if (small) return; small = win.getBounds(); const wa = screen.getDisplayMatching(small).workArea;
-      win.setBounds({ x: Math.max(wa.x, small.x - 224), y: Math.max(wa.y, small.y - 214), width: 320, height: 310 }); }
+      win.setBounds({ x: Math.max(wa.x, small.x - 264), y: Math.max(wa.y, small.y - 384), width: 360, height: 480 }); }
     else if (small) { win.setBounds(small); small = null; }
   }
   function suggest(paths) {
@@ -56,6 +56,24 @@ function createDropzone({ preload, html, readSettings, writeSettings, moveFiles,
     return res;
   }
   async function pick() { const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; }
-  return { open, close, expand, suggest, move, pick, isOpen: () => !!(win && !win.isDestroyed()) };
+  /* ---------- holder: a shelf of file references (nothing is moved until you act) ---------- */
+  const shelfGet = () => (S().shelf || []).filter(p => typeof p === 'string');
+  function shelfList() {
+    const out = [];
+    for (const p of shelfGet()) { try { const st = fs.statSync(p); out.push({ p, name: path.basename(p) || p, isDir: st.isDirectory(), size: st.isDirectory() ? null : st.size, mtime: st.mtimeMs }); } catch { } }
+    if (out.length !== shelfGet().length) writeSettings({ shelf: out.map(x => x.p) }); // forget items moved or deleted elsewhere
+    return out;
+  }
+  function shelfAdd(paths) { const cur = shelfGet(), low = new Set(cur.map(p => p.toLowerCase())); for (const p of paths) if (p && !low.has(p.toLowerCase())) { cur.push(p); low.add(p.toLowerCase()); } writeSettings({ shelf: cur.slice(-500) }); return shelfList(); }
+  function shelfRemove(paths) { const rm = new Set(paths.map(p => p.toLowerCase())); writeSettings({ shelf: shelfGet().filter(p => !rm.has(p.toLowerCase())) }); return shelfList(); }
+  function shelfReplace(from, to) { writeSettings({ shelf: shelfGet().map(p => p.toLowerCase() === from.toLowerCase() ? to : p) }); }
+  async function startDrag(sender, paths) {
+    const files = paths.filter(p => fs.existsSync(p)); if (!files.length) return false;
+    const { nativeImage } = require('electron');
+    let icon = null; try { icon = await app.getFileIcon(files[0], { size: 'normal' }); } catch { }
+    if (!icon || icon.isEmpty()) icon = nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 32, height: 32 });
+    sender.startDrag({ file: files[0], files, icon }); return true;
+  }
+  return { open, close, expand, suggest, move, pick, shelfList, shelfAdd, shelfRemove, shelfReplace, startDrag, isOpen: () => !!(win && !win.isDestroyed()), win: () => win };
 }
 module.exports = { createDropzone };

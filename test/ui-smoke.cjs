@@ -93,6 +93,27 @@ app.whenReady().then(async () => {
     await js(`document.getElementById('aiStop').click()`); await wait(() => js('!document.getElementById("aiStop")'), 'stopped');
     await sleep(3000); assert.ok(await js('!document.getElementById("aiStop")'), 'a stopped run does not come back');
     srv.close(); await js(`document.getElementById('fab').click()`); await sleep(200);
+    // drop zone holder: hold files and folders without moving them, list (6 visible, scroll), select, rename, remove
+    const { BrowserWindow } = require('electron');
+    await js(`window.api.setDropzone(true)`); let dz;
+    await wait(() => { dz = BrowserWindow.getAllWindows().find(w => w.webContents.getURL().endsWith('drop.html')); return !!dz && !dz.webContents.isLoading(); }, 'drop zone window');
+    const dj = c => dz.webContents.executeJavaScript(c, true);
+    await wait(() => dj('!!window.drop && !!document.getElementById("orb")'), 'drop zone ready');
+    const held = [keepMe, binMe, path.dirname(big), ...Array.from({ length: 5 }, (_, i) => path.join(fixtures, `small${i}.txt`))];
+    await dj(`window.drop.add(${JSON.stringify(held)})`);
+    assert.ok(fs.existsSync(keepMe) && fs.existsSync(path.dirname(big)), 'holding never moves anything');
+    await dj(`document.getElementById('in').click()`); await wait(() => dj('document.querySelectorAll("#panel .it").length === 8'), 'holder lists 8 items');
+    assert.equal(await dj('document.getElementById("badge").textContent'), '8');
+    const box = await dj(`(()=>{const l=document.getElementById('list');return [l.clientHeight,l.scrollHeight]})()`); assert.ok(box[0] < box[1] && box[0] <= 310, 'about 6 rows visible, the rest scrolls');
+    assert.ok(await dj('!!document.querySelector("#panel .it .ic svg path[fill]")'), 'folder shows a folder icon');
+    await dj(`document.getElementById('hAll').click()`); assert.equal(await dj('document.querySelectorAll("#panel .it.on").length'), 8, 'select all');
+    await dj(`document.getElementById('hAll').click()`);
+    const before = await dz.webContents.capturePage(); fs.writeFileSync(path.resolve(__dirname, 'screenshots', 'dropzone-holder.png'), before.toPNG());
+    const r = await dj(`window.drop.rename(${JSON.stringify(binMe)}, 'renamed-in-holder.txt')`); assert.ok(r.ok && fs.existsSync(path.join(fixtures, 'renamed-in-holder.txt')), 'rename from holder');
+    await dj(`window.drop.rename(${JSON.stringify(path.join(fixtures, 'renamed-in-holder.txt'))}, 'bin-me.txt')`);
+    assert.equal((await dj(`window.drop.rename(${JSON.stringify(keepMe)}, 'x.txt')`)).ok, false, 'protected items cannot be renamed');
+    const left = await dj(`window.drop.remove([${JSON.stringify(keepMe)}])`); assert.equal(left.length, 7); assert.ok(fs.existsSync(keepMe), 'remove from holder keeps the file');
+    await js(`window.api.setDropzone(false)`);
     // Hebrew right-to-left
     await js(`document.querySelector('#settings [data-c="0"]').click()`); await sleep(200);
     await js(`document.querySelector('.seg[data-k=lang] [data-i="1"]').click()`); await wait(() => js('document.documentElement.dir==="rtl"'), 'Hebrew');

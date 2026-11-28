@@ -420,8 +420,32 @@ const DZ = () => dz || (dz = createDropzone({
   }
 }));
 ipcMain.handle('drop:suggest', (_e, paths) => DZ().suggest(paths));
-ipcMain.handle('drop:move', (_e, paths, dest) => DZ().move(paths, dest));
+ipcMain.handle('drop:move', async (_e, paths, dest) => { const r = await DZ().move(paths, dest); for (const d of r.done || []) if (d.from && d.to) DZ().shelfReplace(d.from, d.to); return r; });
 ipcMain.handle('drop:pick', () => DZ().pick());
+/* ---------- drop zone holder ---------- */
+ipcMain.handle('shelf:list', () => DZ().shelfList());
+ipcMain.handle('shelf:add', (_e, paths) => DZ().shelfAdd((paths || []).filter(p => typeof p === 'string' && path.isAbsolute(p))));
+ipcMain.handle('shelf:remove', (_e, paths) => DZ().shelfRemove(paths || []));
+ipcMain.on('shelf:drag', (e, paths) => { DZ().startDrag(e.sender, (paths || []).filter(p => typeof p === 'string')); });
+ipcMain.handle('shelf:menu', (e, paths, single) => new Promise(resolve => {
+  const L = readJSON(SETTINGS(), {}).lang === 'he' ? { open: 'פתיחה', show: 'הצגה בתיקייה', rename: 'שינוי שם', move: 'העברה ל…', del: 'מחיקה (לסל המיחזור)', rm: 'הסרה מהמחזיק' } : { open: 'Open', show: 'Show in folder', rename: 'Rename', move: 'Move to…', del: 'Delete (Recycle Bin)', rm: 'Remove from holder' };
+  const { Menu } = require('electron'); let picked = null;
+  const it = (id, label, enabled = true) => ({ label, enabled, click: () => { picked = id; } });
+  const menu = Menu.buildFromTemplate([it('open', L.open, single), it('show', L.show, single), { type: 'separator' }, it('rename', L.rename, single), it('move', L.move), it('del', L.del), { type: 'separator' }, it('rm', L.rm)]);
+  menu.popup({ window: BrowserWindow.fromWebContents(e.sender), callback: () => resolve(picked) });
+}));
+ipcMain.handle('shelf:rename', async (_e, p, name) => {
+  const n = String(name || '').trim();
+  if (!n || /[\\/:*?"<>|]/.test(n) || /[. ]$/.test(n) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(n)) return { ok: false, reason: 'name' };
+  if (!fs.existsSync(p) || isProtected(p)) return { ok: false, reason: 'protected' };
+  const to = path.join(path.dirname(p), n); if (fs.existsSync(to)) return { ok: false, reason: 'exists' };
+  try { await fsp.rename(p, to); DZ().shelfReplace(p, to); return { ok: true, to }; } catch { return { ok: false, reason: 'locked' }; }
+});
+ipcMain.handle('shelf:trash', async (_e, paths) => {
+  const done = [], skipped = [];
+  for (const p of paths || []) { if (!fs.existsSync(p) || isProtected(p)) { skipped.push(p); continue; } try { await shell.trashItem(p); done.push(p); } catch { skipped.push(p); } }
+  DZ().shelfRemove(done); return { done, skipped };
+});
 ipcMain.handle('drop:expand', (_e, on) => DZ().expand(on));
 ipcMain.handle('dropzone:set', (_e, on) => { writeJSON(SETTINGS(), { ...readJSON(SETTINGS(), {}), dropzone: !!on }); if (on) DZ().open(); else DZ().close(); return on; });
 ipcMain.handle('app:uninstall', () => shell.openExternal('ms-settings:appsfeatures'));
