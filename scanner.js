@@ -8,7 +8,7 @@ parentPort.on('message', m => { if (m === 'pause') paused = true; if (m === 'res
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function gate() { while (paused && !cancelled) await sleep(120); if (cancelled) throw new Error('cancelled'); }
 
-const SKIP_DIRS = new Set(['node_modules', '.git', '$recycle.bin', 'system volume information', 'appdata', 'windows', 'windows.old', 'program files', 'program files (x86)', 'programdata', '__pycache__', 'pc cleanup', 'recovery', 'perflogs', 'config.msi', 'msocache', 'onedrivetemp', 'windowsapps', 'xboxgames', 'steamapps', 'epic games', 'riot games', 'default', 'default user', 'all users']);
+const SKIP_DIRS = new Set(['node_modules', '.git', '$recycle.bin', 'system volume information', 'appdata', 'windows', 'windows.old', 'program files', 'program files (x86)', 'programdata', '__pycache__', 'pc cleanup', 'pc cleanup holding', 'recovery', 'perflogs', 'config.msi', 'msocache', 'onedrivetemp', 'windowsapps', 'xboxgames', 'steamapps', 'epic games', 'riot games', 'default', 'default user', 'all users']);
 const JUNK = new Set(['desktop.ini', 'thumbs.db', '.ds_store', 'pagefile.sys', 'hiberfil.sys', 'swapfile.sys', 'dumpstack.log', 'dumpstack.log.tmp', 'ntuser.dat', 'ntuser.ini', 'bootmgr', 'bootnxt']);
 const IMG_AUD = new Set(['jpg', 'jpeg', 'png', 'heic', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'raw', 'cr2', 'cr3', 'mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg']);
 const INSTALLERS = new Set(['exe', 'msi', 'msix', 'appx']);
@@ -30,20 +30,31 @@ function areaOf(p) {
 }
 const ext = n => { const m = /\.([a-z0-9]+)$/i.exec(n); return m ? m[1].toLowerCase() : ''; };
 
+const APPS = new Map();
+function isAppDir(d, ents) {
+  const base = path.basename(d).toLowerCase(); if (/^ue_\d|^unreal engine/.test(base)) return true;
+  const names = ents.map(e => e.name.toLowerCase()); const has = n => names.includes(n);
+  if (has('pyvenv.cfg')) return true;
+  if (names.some(n => /^unins\d+\.exe$/.test(n))) return true;
+  if (has('binaries') && has('content') && has('config')) return true;
+  const exe = names.filter(n => n.endsWith('.exe')).length, dll = names.filter(n => n.endsWith('.dll')).length;
+  return exe >= 1 && dll >= 5;
+}
 async function walk(root) {
-  const stack = [[root, 0]];
+  const stack = [[root, 0, null]];
   while (stack.length) {
     await gate();
-    const [d, depth] = stack.pop();
+    let [d, depth, app] = stack.pop();
     let ents; try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch { continue; }
-    const rec = { p: d, root, depth, children: 0 }; dirs.push(rec);
+    if (!app && depth > 0 && isAppDir(d, ents)) { app = d; APPS.set(d, { p: d, root, count: 0, size: 0, mtime: 0 }); }
+    const rec = { p: d, root, depth, children: 0, app }; dirs.push(rec);
     const toStat = [];
     for (const e of ents) {
       const p = path.join(d, e.name), low = e.name.toLowerCase();
       if (e.isSymbolicLink()) continue; // never follow links or junctions
       if (e.isDirectory()) {
         if (SKIP_DIRS.has(low) || e.name.startsWith('.') || e.name.startsWith('$')) continue;
-        rec.children++; if (depth < 14) stack.push([p, depth + 1]); continue;
+        rec.children++; if (depth < 14) stack.push([p, depth + 1, app]); continue;
       }
       if (!e.isFile()) continue;
       rec.children++;
@@ -52,7 +63,7 @@ async function walk(root) {
     }
     for (let i = 0; i < toStat.length; i += 48) {
       const sts = await Promise.all(toStat.slice(i, i + 48).map(([p]) => fsp.stat(p).catch(() => null)));
-      sts.forEach((st, j) => { if (!st) return; const [p, name] = toStat[i + j]; files.push({ p, name, size: st.size, mtime: st.mtimeMs, dir: d, root, depth: depth + 1 }); found++; bytes += st.size; });
+      sts.forEach((st, j) => { if (!st) return; const [p, name] = toStat[i + j]; files.push({ p, name, size: st.size, mtime: st.mtimeMs, dir: d, root, depth: depth + 1, app }); found++; bytes += st.size; if (app) { const A = APPS.get(app); A.count++; A.size += st.size; if (st.mtimeMs > A.mtime) A.mtime = st.mtimeMs; } });
       post({ cur: d });
     }
   }
@@ -157,7 +168,7 @@ const MIN_DUP = 256e3; // tiny files free almost nothing; everything above this 
 async function findDuplicates() {
   stage = 2; post({}, true);
   const bySize = new Map();
-  for (const f of files) { if (f.size < MIN_DUP) continue; const a = bySize.get(f.size); a ? a.push(f) : bySize.set(f.size, [f]); }
+  for (const f of files) { if (f.size < MIN_DUP || f.app) continue; const a = bySize.get(f.size); a ? a.push(f) : bySize.set(f.size, [f]); }
   const cands = [...bySize.values()].filter(a => a.length > 1 && a.length < 500);
   const flat = cands.flat(); const total = flat.length; let done = 0;
   const part = new Map();
@@ -221,6 +232,8 @@ function deepStats(dirPath) {
 function buildCards(dupSets) {
   stage = 3; post({}, true);
   const used = new Set(), cards = [];
+  for (const f of files) if (f.app) used.add(f.p);
+  for (const A of APPS.values()) cards.push({ k: 'file', reason: 'app', sug: 'keep', root: A.root, items: [{ p: A.p, name: path.basename(A.p), isDir: true, size: A.size, mtime: A.mtime, count: A.count }] });
   const item = (f, extra) => ({ p: f.p, name: f.name, size: f.size, mtime: f.mtime, isDir: false, ...extra });
 
   // 1. exact duplicates: one card per set, showing the original next to its copies
@@ -233,7 +246,7 @@ function buildCards(dupSets) {
   // 2. empty files and folders
   const empties = [];
   for (const f of files) if (f.size === 0 && !used.has(f.p)) { empties.push(item(f, { root: f.root })); used.add(f.p); }
-  for (const d of dirs) if (d.children === 0 && d.depth > 0) empties.push({ p: d.p, name: path.basename(d.p), size: 0, mtime: 0, isDir: true, root: d.root });
+  for (const d of dirs) if (d.children === 0 && d.depth > 0 && !d.app) empties.push({ p: d.p, name: path.basename(d.p), size: 0, mtime: 0, isDir: true, root: d.root });
   for (const [root, arr] of Object.entries(byRoot(empties))) cards.push({ k: 'empty', root, items: arr });
 
   // 3. unfinished downloads
@@ -242,8 +255,8 @@ function buildCards(dupSets) {
 
   // 3b. broken Hebrew names (files and folders)
   const heb = [];
-  for (const f of files) { const fx = fixHebrew(f.name); if (fx) heb.push({ p: f.p, name: f.name, newName: fx, size: f.size, mtime: f.mtime, isDir: false, root: f.root }); }
-  for (const d of dirs) if (d.depth > 0) { const nm = path.basename(d.p), fx = fixHebrew(nm); if (fx) heb.push({ p: d.p, name: nm, newName: fx, size: 0, mtime: 0, isDir: true, root: d.root }); }
+  for (const f of files) { if (f.app) continue; const fx = fixHebrew(f.name); if (fx) heb.push({ p: f.p, name: f.name, newName: fx, size: f.size, mtime: f.mtime, isDir: false, root: f.root }); }
+  for (const d of dirs) if (d.depth > 0 && !d.app) { const nm = path.basename(d.p), fx = fixHebrew(nm); if (fx) heb.push({ p: d.p, name: nm, newName: fx, size: 0, mtime: 0, isDir: true, root: d.root }); }
   for (const [root, arr] of Object.entries(byRoot(heb))) cards.push({ k: 'hebfix', root, items: arr.slice(0, 300) });
 
   // 3c. sensitive-looking files that are lying around
@@ -264,7 +277,7 @@ function buildCards(dupSets) {
   const kids = new Map();
   const addKid = (dir, x) => { const a = kids.get(dir); a ? a.push(x) : kids.set(dir, [x]); };
   for (const f of files) if (!used.has(f.p) && !IMG_AUD.has(ext(f.name))) addKid(f.dir, { f, isDir: false, name: f.name });
-  for (const d of dirs) if (d.depth > 0) addKid(path.dirname(d.p), { d, isDir: true, name: path.basename(d.p) });
+  for (const d of dirs) if (d.depth > 0 && !d.app) addKid(path.dirname(d.p), { d, isDir: true, name: path.basename(d.p) });
   let fam = 0;
   for (const [, arr] of kids) {
     const groups = new Map();
@@ -311,7 +324,7 @@ function buildCards(dupSets) {
   for (const arr of Object.values(perArea)) for (const f of arr.sort((a, b) => b.size - a.size).slice(0, 300)) cards.push({ k: 'file', reason: 'single', root: f.root, items: [item(f)] });
   const folderCards = {};
   for (const d of dirs) {
-    if (d.children === 0 || used.has(d.p)) continue;
+    if (d.children === 0 || used.has(d.p) || d.app) continue;
     const parent = path.dirname(d.p), a = areaOf(d.p);
     if (parent.toLowerCase() !== a.toLowerCase()) continue;
     if (a === path.parse(a).root || a.toLowerCase() === HOMEL || /^users$/i.test(path.basename(a))) continue;

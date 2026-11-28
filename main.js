@@ -178,11 +178,23 @@ function destFor(key) {
 }
 
 /* ---------- actions: quarantine, move, undo ---------- */
-ipcMain.handle('act:apply', async (_e, { action, paths, dest }) => {
+const BIG = 4e9; // Windows may delete things this big for good instead of recycling them, so they go to a holding folder on the same drive
+ipcMain.handle('act:apply', async (_e, { action, paths, dest, sizes: known }) => {
   if (action === 'quarantine' && toRecycle()) {
-    const ok = [], skipped = [], sizes = {};
-    for (const src of paths) { if (!fs.existsSync(src)) { skipped.push({ p: src, reason: 'missing' }); continue; } if (isProtected(src) || !insideRoots(src)) { skipped.push({ p: src, reason: 'protected' }); continue; } try { const st = await fsp.stat(src); sizes[src] = st.isDirectory() ? 0 : st.size; } catch { } ok.push(src); }
-    const r = await RB.recycle(ok, sizes); return { done: r.done, skipped: [...skipped, ...r.skipped] };
+    const ok = [], skipped = [], sizes = {}, done = [], manifest = readJSON(MANIFEST(), []), day = new Date().toISOString().slice(0, 10);
+    for (const src of paths) {
+      if (!fs.existsSync(src)) { skipped.push({ p: src, reason: 'missing' }); continue; }
+      if (isProtected(src) || !insideRoots(src)) { skipped.push({ p: src, reason: 'protected' }); continue; }
+      try { const st = await fsp.stat(src); sizes[src] = st.isDirectory() ? ((known && known[src]) || 0) : st.size; } catch { }
+      if ((sizes[src] || 0) > BIG) {
+        try { const to = path.join(path.parse(path.resolve(src)).root, 'PC Cleanup Holding', day, Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path.basename(src)); await movePath(src, to); done.push({ from: src, to, size: sizes[src], hold: true }); manifest.push({ from: src, to, size: sizes[src], t: Date.now(), hold: true }); }
+        catch (e) { skipped.push({ p: src, reason: 'locked' }); }
+        continue;
+      }
+      ok.push(src);
+    }
+    writeJSON(MANIFEST(), manifest);
+    const r = await RB.recycle(ok, sizes); return { done: [...done, ...r.done], skipped: [...skipped, ...r.skipped] };
   }
   const done = [], skipped = [];
   const manifest = readJSON(MANIFEST(), []);
@@ -218,7 +230,7 @@ ipcMain.handle('act:rename', async (_e, items) => {
   return { done, skipped };
 });
 ipcMain.handle('act:purge', async (_e, done, labels) => {
-  const items = (done || []).filter(d => d.to && !d.mk && fs.existsSync(d.to) && (d.rb || d.to.startsWith(QDIR())));
+  const items = (done || []).filter(d => d.to && !d.mk && fs.existsSync(d.to) && (d.rb || d.hold || d.to.startsWith(QDIR())));
   if (!items.length) return { removed: 0, none: true };
   const size = items.reduce((a, d) => a + (d.size || 0), 0);
   const r = await dialog.showMessageBox(win, { type: 'warning', buttons: [labels.del, labels.cancel], defaultId: 1, cancelId: 1, title: labels.title, message: labels.msg.replace('{n}', items.length).replace('{s}', (size / 1e6).toFixed(1) + ' MB'), detail: labels.detail });
@@ -229,7 +241,7 @@ ipcMain.handle('act:purge', async (_e, done, labels) => {
 });
 ipcMain.handle('q:toRecycle', async () => {
   const m = readJSON(MANIFEST(), []); let moved = 0; const keep = [];
-  for (const x of m) { try { if (fs.existsSync(x.to)) { await shell.trashItem(x.to); moved++; try { const parent = path.dirname(x.to); if (!(await fsp.readdir(parent)).length) await fsp.rmdir(parent); } catch { } } } catch { keep.push(x); } }
+  for (const x of m) { if (x.hold) { keep.push(x); continue; } try { if (fs.existsSync(x.to)) { await shell.trashItem(x.to); moved++; try { const parent = path.dirname(x.to); if (!(await fsp.readdir(parent)).length) await fsp.rmdir(parent); } catch { } } } catch { keep.push(x); } }
   writeJSON(MANIFEST(), keep); return moved;
 });
 ipcMain.handle('cache:clear', async (_e, id, closeFirst) => clearCache(id, !!closeFirst, p => send('cache:progress', p)));
@@ -321,6 +333,7 @@ ipcMain.handle('drop:move', (_e, paths, dest) => DZ().move(paths, dest));
 ipcMain.handle('drop:pick', () => DZ().pick());
 ipcMain.handle('drop:expand', (_e, on) => DZ().expand(on));
 ipcMain.handle('dropzone:set', (_e, on) => { writeJSON(SETTINGS(), { ...readJSON(SETTINGS(), {}), dropzone: !!on }); if (on) DZ().open(); else DZ().close(); return on; });
+ipcMain.handle('app:uninstall', () => shell.openExternal('ms-settings:appsfeatures'));
 ipcMain.handle('app:focus', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 
 /* ---------- AI assistant ---------- */

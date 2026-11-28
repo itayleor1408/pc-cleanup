@@ -153,3 +153,4 @@ button.mt{font:inherit;color:inherit;text-align:start;cursor:pointer}button.mt[d
 .simbtns{display:grid;gap:8px;width:100%}.simbtns .btn{justify-content:center;height:46px}
 .btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
 .bpRow{display:flex;justify-content:space-between;align-items:baseline;width:100%}.bpRow b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.bpNow{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.btn.danger2{background:var(--bad);border-color:var(--bad);color:#fff}

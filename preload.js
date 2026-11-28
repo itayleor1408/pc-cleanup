@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('api', {
   qOpen: () => ipcRenderer.invoke('q:open'),
   purge: (done, labels) => ipcRenderer.invoke('act:purge', done, labels),
   qToRecycle: () => ipcRenderer.invoke('q:toRecycle'),
+  uninstall: () => ipcRenderer.invoke('app:uninstall'),
   qEmpty: (days, labels) => ipcRenderer.invoke('q:empty', days, labels),
   version: () => ipcRenderer.invoke('app:version'),
   checkUpdate: () => ipcRenderer.invoke('upd:check'),
