@@ -36,6 +36,33 @@ jobs:
         with:
           name: interface-checks
           path: test/screenshots/*.png
-      - run: npx electron-builder --win nsis --x64 --publish always
+      - run: npx electron-builder --win nsis --x64 --publish never
+      - run: node test/packaged-smoke.cjs
+      - name: Publish complete updater bundle
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $tag = "v$version"
+          $existingTag = git ls-remote --tags origin "refs/tags/$tag"
+          if (-not $existingTag) {
+            git tag $tag
+            git push origin $tag
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create release tag' }
+          }
+          gh release view $tag --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --draft=true
+          } else {
+            gh release create $tag --verify-tag --draft --title "PC Cleanup $version" --notes 'Persistent Keep rules, protected applications, largest-file explorer, reviewed changes and recovery, free AI providers, and evidence-based file explanations. See README for setup and safety details.'
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare draft release' }
+          gh release upload $tag "dist/PC-Cleanup-Setup-$version.exe" "dist/PC-Cleanup-Setup-$version.exe.blockmap" dist/latest.yml --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Updater bundle upload failed; release remains a draft' }
+          $assets = (gh release view $tag --json assets | ConvertFrom-Json).assets.name
+          foreach ($required in @("PC-Cleanup-Setup-$version.exe", "PC-Cleanup-Setup-$version.exe.blockmap", 'latest.yml')) {
+            if ($required -notin $assets) { throw "Missing release asset: $required" }
+          }
+          gh release edit $tag --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish complete release' }
